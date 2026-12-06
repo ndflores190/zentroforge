@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayoffPath — Debt Snowball & Purchase Planner</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#FF6B1A" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #F2F4F7;
+      --surface: #ffffff;
+      --text: #12141A;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #FF6B1A;
+      --primary-dark: #E85A00;
+      --primary-light: #FFE8D9;
+      --success: #059669;
+      --success-light: #d1fae5;
+      --accent: #22D3EE;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(18, 20, 26, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: block;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge.pro {
+      background: var(--success-light);
+      color: var(--success);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #111827; font-weight: 700; }
+    .btn-accent:hover { filter: brightness(0.95); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #F2F4F7; }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 4px 8px; }
+    .btn-ghost:hover { color: var(--danger); background: #fee2e2; }
+
+    /* Jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead */
+    .jumpbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 0 12px;
+      background: var(--bg);
+    }
+    .jumpbar .btn-primary, .jumpbar .btn-outline { padding: 9px 14px; font-size: 0.92rem; }
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .stat-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #3A3F4A;
+    }
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .slider-box {
+      background: linear-gradient(135deg, #FFE8D9, #E6FBFF);
+      border: 1px solid #FFD9C2;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .slider-amount {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 8px;
+    }
+
+    .strategy-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      background: #F2F4F7;
+      padding: 12px;
+      border-radius: 10px;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .plan-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .plan-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .order-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .plan-meta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bar-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 20, 26, 0.55);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: #fff;
+      max-width: 460px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.93rem; margin-bottom: 12px; }
+    .perk-list { list-style: none; margin: 12px 0 16px; font-size: 0.92rem; }
+    .perk-list li { padding: 5px 0; }
+
+    @media print {
+      header, .left-col, .tabs, .strategy-row, .no-print { display: none !important; }
+      .main-grid { grid-template-columns: 1fr; }
+      body { background: #fff; }
+      .card, .stat-card { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <img class="brand-logo" src="zentroforge-badge-128.png" alt="Zentroforge" />
+      <span>PayoffPath</span>
+      <span id="planBadge" class="badge">Free Demo (2 Items)</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" onclick="resetDemo()">Reset Demo</button>
+      <button id="upgradeTopBtn" class="btn-accent" onclick="openUpgradeModal('Unlock unlimited debts, savings goals, Avalanche mode & printable payoff plans.')">
+        Unlock Pro
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="jumpbar">
+    <button class="btn-primary" onclick="jumpToDebt()">+ Add Debt</button>
+    <button class="btn-primary" onclick="jumpToGoal()">+ Add Goal</button>
+    <button class="btn-outline" onclick="jumpToTop()">&#8593; Back to Top</button>
+  </div>
+  <div class="tabs">
+    <button id="tabDebt" class="tab-btn active" onclick="switchMode('debt')">💳 Debt Snowball Payoff</button>
+    <button id="tabGoal" class="tab-btn" onclick="switchMode('goal')">🏖️ "When Can I Afford It?" Goal</button>
+  </div>
+
+  <!-- DEBT PAYOFF VIEW -->
+  <div id="debtView">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Debt-Free Date</div>
+        <div class="stat-value" style="color: var(--primary);" id="statDebtFreeDate">—</div>
+        <div class="stat-sub" id="statMonthsLeft">0 months remaining</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Interest Saved with Extra</div>
+        <div class="stat-value" style="color: var(--success);" id="statInterestSaved">$0</div>
+        <div class="stat-sub" id="statTimeSaved">0 months faster than minimums</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Starting Balance</div>
+        <div class="stat-value" id="statTotalDebt">$0</div>
+        <div class="stat-sub" id="statMinPayment">$0/mo minimum payments</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Plan Status</div>
+        <div class="stat-value" id="statPlan" style="font-size: 1.35rem;">Free Demo</div>
+        <div class="stat-sub" id="statSlotNote">2 of 2 slots used</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="left-col">
+        <div class="card">
+          <h2>Add Debt / Loan</h2>
+          <form id="debtForm">
+            <div class="form-group">
+              <label for="debtName">Account Name</label>
+              <input type="text" id="debtName" placeholder="e.g., Visa Card, Car Loan" required />
+            </div>
+            <div class="form-group">
+              <label for="debtBalance">Current Balance ($)</label>
+              <input type="number" id="debtBalance" min="1" step="1" placeholder="2500" required />
+            </div>
+            <div class="form-group">
+              <label for="debtApr">Interest Rate (APR %)</label>
+              <input type="number" id="debtApr" min="0" max="99" step="0.1" placeholder="19.9" required />
+            </div>
+            <div class="form-group">
+              <label for="debtMin">Minimum Monthly Payment ($)</label>
+              <input type="number" id="debtMin" min="5" step="1" placeholder="75" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">+ Add to Payoff Plan</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="slider-box">
+          <div class="slider-top">
+            <div>
+              <strong>Extra Monthly Payment Boost</strong>
+              <div style="font-size:0.83rem; color:var(--muted);">Slide to see how extra cash accelerates your debt-free date</div>
+            </div>
+            <div class="slider-amount">+$<span id="extraDisplay">100</span>/mo</div>
+          </div>
+          <input type="range" id="extraSlider" min="0" max="1000" step="25" value="100" oninput="updateExtra(this.value)" />
+        </div>
+
+        <div class="card">
+          <div class="strategy-row">
+            <div class="pill-group">
+              <button id="stratSnowball" class="btn-primary" onclick="setStrategy('snowball')">❄️ Snowball (Smallest First)</button>
+              <button id="stratAvalanche" class="btn-outline" onclick="setStrategy('avalanche')">⚡ Avalanche (Highest APR) 🔒</button>
+            </div>
+            <div class="pill-group">
+              <button class="btn-outline" onclick="handleExport('csv')">📊 Export CSV 🔒</button>
+              <button class="btn-outline" onclick="handleExport('print')">🖨️ Print Plan 🔒</button>
+            </div>
+          </div>
+
+          <h2>Payoff Order & Timeline</h2>
+          <div id="neverPayoffWarning" style="display:none; background:#fee2e2; border:1px solid #fecaca; color:#991b1b; border-radius:10px; padding:12px; margin-bottom:12px; font-size:0.9rem; font-weight:600;">&#9888;&#65038; Won't pay off at these payments &mdash; interest exceeds your payments, so the balance grows. Raise a minimum payment or add an extra payment.</div>
+          <div id="debtList"></div>
+        </div>
+
+        <div class="card">
+          <h2>First 12 Months Payoff Preview</h2>
+          <div id="scheduleWarning" style="display:none; background:#fee2e2; border:1px solid #fecaca; color:#991b1b; border-radius:10px; padding:12px; margin-bottom:12px; font-size:0.9rem; font-weight:600;">&#9888;&#65038; At these payments the balance is still growing &mdash; this plan never pays off.</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th>Total Payment</th>
+                  <th>Interest Paid</th>
+                  <th>Remaining Balance</th>
+                </tr>
+              </thead>
+              <tbody id="schedulePreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVINGS GOAL VIEW -->
+  <div id="goalView" style="display:none;">
+    <div class="main-grid">
+      <div class="left-col">
+        <div class="card">
+          <h2>Add Savings / Purchase Goal</h2>
+          <form id="goalForm">
+            <div class="form-group">
+              <label for="goalName">What Are You Saving For?</label>
+              <input type="text" id="goalName" placeholder="e.g., Emergency Fund, Family Trip" required />
+            </div>
+            <div class="form-group">
+              <label for="goalTarget">Target Price ($)</label>
+              <input type="number" id="goalTarget" min="10" step="1" placeholder="3000" required />
+            </div>
+            <div class="form-group">
+              <label for="goalSaved">Already Saved ($)</label>
+              <input type="number" id="goalSaved" min="0" step="1" value="0" required />
+            </div>
+            <div class="form-group">
+              <label for="goalMonthly">Monthly Contribution ($)</label>
+              <input type="number" id="goalMonthly" min="5" step="1" placeholder="250" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">+ Add Purchase Goal</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card">
+          <h2>Your Target Affordability Dates</h2>
+          <div id="goalList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Upgrade Modal -->
+<div id="upgradeModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Upgrade to PayoffPath Pro</h3>
+    <p id="upgradeReason">The free browser demo supports up to 2 debts/goals.</p>
+    <ul class="perk-list">
+      <li>✅ <strong>Unlimited</strong> credit cards, loans & savings goals</li>
+      <li>✅ <strong>Avalanche vs. Snowball</strong> interest-saving comparison</li>
+      <li>✅ <strong>Printable & Excel/CSV</strong> monthly payoff checklist</li>
+      <li>✅ <strong>100% Private & Offline</strong> — pay once, own forever</li>
+    </ul>
+
+    <a id="buyLink" href="#" target="_blank" rel="noopener" style="text-decoration:none;">
+      <button id="buyProBtn" class="btn-accent" style="width:100%; padding:12px; font-size:1rem;">
+        Get PayoffPath Pro on itch.io
+      </button>
+    </a>
+
+    <div style="text-align:right; margin-top:14px;">
+      <button class="btn-outline" onclick="closeUpgradeModal()">Continue Free Demo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FREE_LIMIT = 2;
+  const STATE_KEY = 'payoffpath_state_v1';
+  const PRO_PRICE = 15;
+  const CHECKOUT_URL = "https://zentroforge.itch.io/payoffpath";
+  const INCLUDED_PRO = false;
+
+  let state = {
+    debts: [],
+    goals: [],
+    extra: 100,
+    strategy: 'snowball'
+  };
+  const isPro = INCLUDED_PRO;
+
+  // Non-destructive load: repair only the bad fields, keep every valid entry.
+  // Samples are the fallback only when nothing at all is recoverable
+  // (unparseable JSON, or debts AND goals both missing/invalid).
+  function safeLoadState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      const debtsOk = Array.isArray(parsed.debts);
+      const goalsOk = Array.isArray(parsed.goals);
+      if (!debtsOk && !goalsOk) return null;
+      const validDebt = d => d && typeof d === 'object' && typeof d.name === 'string'
+        && ['balance', 'apr', 'min'].every(k => typeof d[k] === 'number' && isFinite(d[k]));
+      const validGoal = g => g && typeof g === 'object' && typeof g.name === 'string'
+        && ['target', 'saved', 'monthly'].every(k => typeof g[k] === 'number' && isFinite(g[k]));
+      return {
+        debts: debtsOk ? parsed.debts.filter(validDebt) : [],
+        goals: goalsOk ? parsed.goals.filter(validGoal) : [],
+        extra: (typeof parsed.extra === 'number' && isFinite(parsed.extra) && parsed.extra >= 0 && parsed.extra <= 1000) ? parsed.extra : 100,
+        strategy: (parsed.strategy === 'snowball' || parsed.strategy === 'avalanche') ? parsed.strategy : 'snowball'
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function init() {
+    const saved = safeLoadState();
+    if (saved) {
+      state = saved;
+      // Demo gate: a stored 'avalanche' strategy must not survive a reload
+      // in the demo build (it could only get there via the console).
+      if (!isPro && state.strategy === 'avalanche') {
+        state.strategy = 'snowball';
+      }
+      // Persist the loaded state: if safeLoadState repaired any bad fields,
+      // the repaired state (not the raw stored JSON) is what stays on disk.
+      save();
+    } else {
+      loadSample();
+    }
+    document.getElementById('buyLink').href = CHECKOUT_URL;
+    document.getElementById('buyProBtn').textContent = `Get PayoffPath Pro on itch.io \u2014 $${PRO_PRICE}`;
+    document.getElementById('upgradeTopBtn').textContent = `Unlock Pro ($${PRO_PRICE})`;
+    document.getElementById('extraSlider').value = state.extra;
+    document.getElementById('extraDisplay').textContent = state.extra;
+    updateProUI();
+    renderAll();
+  }
+
+  function loadSample() {
+    state = {
+      debts: [
+        { id: 1, name: 'Store Credit Card', balance: 1400, apr: 18.5, min: 45 },
+        { id: 2, name: 'Visa Rewards Card', balance: 4200, apr: 24.9, min: 110 }
+      ],
+      goals: [
+        { id: 101, name: '3-Month Emergency Cushion', target: 3000, saved: 900, monthly: 250 }
+      ],
+      extra: 100,
+      strategy: 'snowball'
+    };
+    save();
+    renderAll();
+  }
+
+  function resetDemo() {
+    loadSample();
+    document.getElementById('extraSlider').value = state.extra;
+    document.getElementById('extraDisplay').textContent = state.extra;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* storage unavailable (private mode / full) — app keeps working in memory */
+    }
+  }
+
+  function switchMode(mode) {
+    document.getElementById('debtView').style.display = mode === 'debt' ? 'block' : 'none';
+    document.getElementById('goalView').style.display = mode === 'goal' ? 'block' : 'none';
+    document.getElementById('tabDebt').classList.toggle('active', mode === 'debt');
+    document.getElementById('tabGoal').classList.toggle('active', mode === 'goal');
+  }
+
+
+  // Phone jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead
+  function jumpToDebt() {
+    switchMode('debt');
+    setTimeout(function () {
+      document.getElementById('debtForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+  function jumpToGoal() {
+    switchMode('goal');
+    setTimeout(function () {
+      document.getElementById('goalForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+  function jumpToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateExtra(val) {
+    state.extra = Number(val);
+    document.getElementById('extraDisplay').textContent = state.extra;
+    save();
+    renderDebtPlan();
+  }
+
+  function setStrategy(strat) {
+    if (strat === 'avalanche' && !isPro) {
+      openUpgradeModal('Avalanche (Highest APR first) comparison is a PayoffPath Pro feature.');
+      return;
+    }
+    state.strategy = strat;
+    save();
+    renderDebtPlan();
+  }
+
+  document.getElementById('debtForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!isPro && state.debts.length >= FREE_LIMIT) {
+      openUpgradeModal(`The free demo allows up to ${FREE_LIMIT} debts. Unlock Pro for unlimited accounts.`);
+      return;
+    }
+    state.debts.push({
+      id: Date.now(),
+      name: document.getElementById('debtName').value.trim(),
+      balance: parseFloat(document.getElementById('debtBalance').value),
+      apr: parseFloat(document.getElementById('debtApr').value),
+      min: parseFloat(document.getElementById('debtMin').value)
+    });
+    save();
+    this.reset();
+    renderAll();
+    jumpToTop(); // Back to the top: the itch.io frame can't be finger-scrolled
+  });
+
+  document.getElementById('goalForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!isPro && state.goals.length >= FREE_LIMIT) {
+      openUpgradeModal(`The free demo allows up to ${FREE_LIMIT} savings goals. Unlock Pro for unlimited goals.`);
+      return;
+    }
+    state.goals.push({
+      id: Date.now(),
+      name: document.getElementById('goalName').value.trim(),
+      target: parseFloat(document.getElementById('goalTarget').value),
+      saved: parseFloat(document.getElementById('goalSaved').value),
+      monthly: parseFloat(document.getElementById('goalMonthly').value)
+    });
+    save();
+    this.reset();
+    document.getElementById('goalSaved').value = 0;
+    renderGoals();
+    jumpToTop(); // Back to the top: the itch.io frame can't be finger-scrolled
+  });
+
+  function removeDebt(id) {
+    state.debts = state.debts.filter(d => d.id !== id);
+    save();
+    renderAll();
+  }
+
+  function removeGoal(id) {
+    state.goals = state.goals.filter(g => g.id !== id);
+    save();
+    renderGoals();
+  }
+
+  function simulatePayoff(debtsInput, extraMonthly, strategy) {
+    if (debtsInput.length === 0) return { months: 0, totalInterest: 0, schedule: [], payoffMonths: {}, paidOff: true, remainingBalance: 0 };
+    let items = debtsInput.map(d => ({ ...d, rem: d.balance }));
+    items.sort((a, b) => strategy === 'avalanche' ? b.apr - a.apr : a.balance - b.balance);
+
+    let months = 0;
+    let totalInterest = 0;
+    const schedule = [];
+    const payoffMonths = {};
+
+    while (items.some(d => d.rem > 0.01) && months < 360) {
+      months++;
+      let monthInterest = 0;
+      let monthPayment = 0;
+      // Rollover: a paid-off debt's minimum joins the extra pool every month,
+      // so the snowball/avalanche actually snowballs.
+      let availableExtra = extraMonthly + items.filter(d => d.rem <= 0).reduce((s, d) => s + d.min, 0);
+
+      items.forEach(d => {
+        if (d.rem <= 0) return;
+        const interest = d.rem * (d.apr / 100 / 12);
+        d.rem += interest;
+        monthInterest += interest;
+        totalInterest += interest;
+
+        const pay = Math.min(d.rem, d.min);
+        d.rem -= pay;
+        monthPayment += pay;
+        if (d.min > pay) availableExtra += (d.min - pay);
+        if (d.rem <= 0.01 && !payoffMonths[d.id]) payoffMonths[d.id] = months;
+      });
+
+      for (let d of items) {
+        if (d.rem > 0.01 && availableExtra > 0) {
+          const boost = Math.min(d.rem, availableExtra);
+          d.rem -= boost;
+          availableExtra -= boost;
+          monthPayment += boost;
+          if (d.rem <= 0.01 && !payoffMonths[d.id]) payoffMonths[d.id] = months;
+        }
+      }
+
+      const remainingTotal = items.reduce((s, d) => s + Math.max(0, d.rem), 0);
+      schedule.push({
+        month: months,
+        payment: monthPayment,
+        interest: monthInterest,
+        remaining: remainingTotal
+      });
+    }
+
+    const remainingBalance = items.reduce((s, d) => s + Math.max(0, d.rem), 0);
+    return { months, totalInterest, schedule, payoffMonths, ordered: items, paidOff: remainingBalance <= 0.01, remainingBalance };
+  }
+
+  function formatFutureDate(monthsAhead) {
+    const d = new Date();
+    d.setMonth(d.getMonth() + monthsAhead);
+    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  }
+
+  function renderDebtPlan() {
+    document.getElementById('stratSnowball').className = state.strategy === 'snowball' ? 'btn-primary' : 'btn-outline';
+    document.getElementById('stratAvalanche').className = state.strategy === 'avalanche' ? 'btn-primary' : 'btn-outline';
+
+    const totalDebt = state.debts.reduce((s, d) => s + d.balance, 0);
+    const totalMin = state.debts.reduce((s, d) => s + d.min, 0);
+    document.getElementById('statTotalDebt').textContent = `$${totalDebt.toLocaleString()}`;
+    document.getElementById('statMinPayment').textContent = `$${totalMin.toLocaleString()}/mo minimum payments`;
+    document.getElementById('statSlotNote').textContent = isPro
+      ? 'Unlimited accounts active'
+      : `${state.debts.length} of ${FREE_LIMIT} free demo slots used`;
+
+    const baseSim = simulatePayoff(state.debts, 0, state.strategy);
+    const boostSim = simulatePayoff(state.debts, state.extra, state.strategy);
+
+    if (state.debts.length === 0) {
+      document.getElementById('statDebtFreeDate').textContent = 'Add a debt';
+      document.getElementById('statMonthsLeft').textContent = '0 months remaining';
+      document.getElementById('statInterestSaved').textContent = '$0';
+      document.getElementById('statTimeSaved').textContent = 'Add a balance on the left';
+      document.getElementById('neverPayoffWarning').style.display = 'none';
+      document.getElementById('scheduleWarning').style.display = 'none';
+      document.getElementById('debtList').innerHTML = '<p style="color:var(--muted);">No debts added yet.</p>';
+      document.getElementById('schedulePreviewBody').innerHTML = '';
+      return;
+    }
+
+    const savedInterest = Math.max(0, Math.round(baseSim.totalInterest - boostSim.totalInterest));
+    const savedMonths = Math.max(0, baseSim.months - boostSim.months);
+
+    // Never-payoff: the 360-month cap is not a debt-free date. If the boosted
+    // plan never pays off, say so honestly instead of a fake date, fake
+    // months-remaining, or fake interest saved.
+    const neverPaysOff = !boostSim.paidOff;
+    const minOnlyNeverPaysOff = !baseSim.paidOff;
+    document.getElementById('neverPayoffWarning').style.display = neverPaysOff ? 'block' : 'none';
+    document.getElementById('scheduleWarning').style.display = neverPaysOff ? 'block' : 'none';
+    if (neverPaysOff) {
+      document.getElementById('statDebtFreeDate').textContent = "Won't pay off";
+      document.getElementById('statMonthsLeft').textContent = 'Interest exceeds payments \u2014 raise a minimum or add extra';
+      document.getElementById('statInterestSaved').textContent = '\u2014';
+      document.getElementById('statTimeSaved').textContent = "Won't pay off at these payments";
+    } else {
+      document.getElementById('statDebtFreeDate').textContent = formatFutureDate(boostSim.months);
+      document.getElementById('statMonthsLeft').textContent = `${boostSim.months} month${boostSim.months === 1 ? '' : 's'} remaining`;
+      // Minimums alone never pay off, so "saved vs minimums" has no baseline.
+      document.getElementById('statInterestSaved').textContent = minOnlyNeverPaysOff ? '\u2014' : `$${savedInterest.toLocaleString()}`;
+      document.getElementById('statTimeSaved').textContent = minOnlyNeverPaysOff ? 'Minimums alone never pay off' : `${savedMonths} month${savedMonths === 1 ? '' : 's'} faster than minimums`;
+    }
+
+    document.getElementById('debtList').innerHTML = boostSim.ordered.map((d, idx) => {
+      const m = boostSim.payoffMonths[d.id];
+      return `
+        <div class="plan-item">
+          <div class="plan-header">
+            <div>
+              <span class="order-badge">Step #${idx + 1}</span>
+              <strong style="margin-left:6px;">${escapeHTML(d.name)}</strong>
+            </div>
+            <button class="btn-ghost no-print" onclick="removeDebt(${d.id})">✕</button>
+          </div>
+          <div class="plan-meta">
+            <span>Balance: <strong>$${d.balance.toLocaleString()}</strong></span>
+            <span>APR: <strong>${d.apr}%</strong></span>
+            <span>Min: <strong>$${d.min}/mo</strong></span>
+            <span style="color:var(--success);">Paid off: <strong>${m ? formatFutureDate(m) + ' (' + m + ' mo)' : "Never \u2014 won't pay off at these payments"}</strong></span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('schedulePreviewBody').innerHTML = boostSim.schedule.slice(0, 12).map(row => `
+      <tr>
+        <td><strong>${formatFutureDate(row.month)}</strong> (Mo ${row.month})</td>
+        <td>$${row.payment.toFixed(2)}</td>
+        <td style="color:var(--muted);">$${row.interest.toFixed(2)}</td>
+        <td style="font-weight:700;">$${row.remaining.toFixed(2)}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderGoals() {
+    const el = document.getElementById('goalList');
+    if (state.goals.length === 0) {
+      el.innerHTML = '<p style="color:var(--muted);">No savings goals yet. Add one on the left!</p>';
+      return;
+    }
+    el.innerHTML = state.goals.map(g => {
+      const needed = Math.max(0, g.target - g.saved);
+      const months = g.monthly > 0 ? Math.ceil(needed / g.monthly) : 0;
+      const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
+      return `
+        <div class="plan-item">
+          <div class="plan-header">
+            <strong>${escapeHTML(g.name)}</strong>
+            <button class="btn-ghost" onclick="removeGoal(${g.id})">✕</button>
+          </div>
+          <div class="plan-meta">
+            <span>Saved: <strong>$${g.saved.toLocaleString()}</strong> of $${g.target.toLocaleString()} (${pct}%)</span>
+            <span>Saving: <strong>$${g.monthly}/mo</strong></span>
+            <span style="color:var(--primary);">Ready by: <strong>${months === 0 ? 'Funded now!' : formatFutureDate(months) + ' (' + months + ' mo)'}</strong></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAll() {
+    renderDebtPlan();
+    renderGoals();
+  }
+
+  function handleExport(type) {
+    if (!isPro) {
+      openUpgradeModal('Exporting CSV schedules and printable payoff checklists is a PayoffPath Pro feature.');
+      return;
+    }
+    if (type === 'print') {
+      window.print();
+      return;
+    }
+    const sim = simulatePayoff(state.debts, state.extra, state.strategy);
+    const lines = ['Month,Date,Total Payment,Interest Paid,Remaining Balance'];
+    sim.schedule.forEach(r => {
+      lines.push(`${r.month},"${formatFutureDate(r.month)}",${r.payment.toFixed(2)},${r.interest.toFixed(2)},${r.remaining.toFixed(2)}`);
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'PayoffPath_Schedule.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function openUpgradeModal(reason) {
+    if (reason) document.getElementById('upgradeReason').textContent = reason;
+    document.getElementById('upgradeModal').classList.add('open');
+  }
+
+  function closeUpgradeModal() {
+    document.getElementById('upgradeModal').classList.remove('open');
+  }
+
+  function updateProUI() {
+    if (!isPro) return;
+    const badge = document.getElementById('planBadge');
+    badge.textContent = 'PRO UNLOCKED';
+    badge.classList.add('pro');
+    document.getElementById('upgradeTopBtn').style.display = 'none';
+    document.getElementById('statPlan').textContent = 'Pro';
+    document.getElementById('statPlan').style.color = 'var(--success)';
+    document.querySelectorAll('button').forEach(b => {
+      b.textContent = b.textContent.replace(' 🔒', '');
+    });
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  init();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>

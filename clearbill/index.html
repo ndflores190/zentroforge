@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearBill — Everyday Receipt & Expense Organizer</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#FF6B1A" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #F2F4F7;
+      --surface: #ffffff;
+      --text: #12141A;
+      --muted: #5B6472;
+      --border: #e2e8f0;
+      --primary: #FF6B1A;
+      --primary-dark: #E85A00;
+      --primary-light: #FFE8D9;
+      --accent: #22D3EE;
+      --danger: #ef4444;
+      --success: #059669;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Top Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: block;
+    }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #E8EAED;
+      color: #12141A;
+    }
+    .badge.pro {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent {
+      background: var(--accent);
+      color: #111827;
+      font-weight: 700;
+    }
+    .btn-accent:hover { filter: brightness(0.95); }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+    .btn-danger-ghost:hover { color: var(--danger); background: #fee2e2; }
+    .btn-armed { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+    /* Container */
+    /* Jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead */
+    .jumpbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 0 12px;
+      background: var(--bg);
+    }
+    .jumpbar .btn-primary, .jumpbar .btn-outline { padding: 9px 14px; font-size: 0.92rem; }
+    .container {
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      overflow-wrap: break-word;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .stat-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    /* Fix mobile overflow: grid items default min-width:auto lets the
+       receipt table's min-content (~469px) blow the track out past 390px. */
+    .main-grid > div { min-width: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 17px; height: 17px; accent-color: var(--primary); }
+
+    /* Category Bars */
+    .bar-item { margin-bottom: 12px; }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .bar-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Toolbar & Table */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .toolbar input { flex: 1; min-width: 160px; }
+    .toolbar select { width: auto; min-width: 150px; }
+
+    .pro-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pro-actions span {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .pro-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .tax-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--accent) 22%, white);
+      color: #0E7490;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 20, 26, 0.55);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: #fff;
+      max-width: 460px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.93rem; margin-bottom: 14px; }
+    .perk-list {
+      list-style: none;
+      margin: 14px 0 18px;
+      font-size: 0.92rem;
+    }
+    .perk-list li {
+      padding: 6px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Toast (replaces blocking alert dialogs) */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #12141A;
+      color: #F2F4F7;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(18, 20, 26, 0.3);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* No print stylesheet in the demo: Ctrl+P prints the raw page,
+       not a report-clean version (print tax report is a Pro feature). */
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <img class="brand-logo" src="zentroforge-badge-128.png" alt="Zentroforge" width="32" height="32" />
+      <span>ClearBill</span>
+      <span id="planBadge" class="badge">Free Demo (10 Items)</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" onclick="armReset(this)">Reset Demo Data</button>
+      <button id="upgradeTopBtn" class="btn-accent" onclick="openUpgradeModal('Unlock full unlimited tracking & tax exports.')">
+        Unlock Pro ($9.99)
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="jumpbar">
+    <button class="btn-primary" onclick="jumpToAdd()">+ Add Receipt</button>
+    <button class="btn-outline" onclick="jumpToTop()">&#8593; Back to Totals</button>
+  </div>
+  <!-- Summary Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Tracked Expenses</div>
+      <div class="stat-value" id="statTotal">$0.00</div>
+      <div class="stat-sub" id="statCount">0 receipts logged</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tax Write-Offs</div>
+      <div class="stat-value" style="color: var(--primary);" id="statDeductible">$0.00</div>
+      <div class="stat-sub" id="statEstSavings">Est. ~$0.00 tax savings (25%)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Personal / Non-Deductible</div>
+      <div class="stat-value" id="statPersonal">$0.00</div>
+      <div class="stat-sub">Separated automatically</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Plan Status</div>
+      <div class="stat-value" id="statPlan" style="font-size: 1.35rem;">Free Demo</div>
+      <div class="stat-sub" id="statLimitNote">10 of 10 slots available</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left Column: Add Receipt + Category Breakdown -->
+    <div class="left-col">
+      <div class="card">
+        <h2>Add Receipt / Expense</h2>
+        <form id="expenseForm">
+          <div class="form-group">
+            <label for="merchant">Store / Vendor Name</label>
+            <input type="text" id="merchant" placeholder="e.g., Staples, Shell Gas, Uber" required />
+          </div>
+          <div class="form-group">
+            <label for="amount">Amount ($)</label>
+            <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="Supplies & Equipment">Supplies & Equipment</option>
+              <option value="Car, Gas & Mileage">Car, Gas & Mileage</option>
+              <option value="Software & Internet">Software & Internet</option>
+              <option value="Meals & Travel">Meals & Travel</option>
+              <option value="Shipping & Packaging">Shipping & Packaging</option>
+              <option value="Home & Groceries">Home & Groceries</option>
+              <option value="Utilities & Bills">Utilities & Bills</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="form-group">
+            <label for="notes">Quick Note (Optional)</label>
+            <input type="text" id="notes" placeholder="e.g., Client meeting, printer ink" />
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="deductible" checked />
+            Mark as Business / Tax-Deductible
+          </label>
+          <button type="submit" class="btn-primary" style="width: 100%;">+ Save Receipt</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Spending by Category</h2>
+        <div id="categoryBars"></div>
+      </div>
+    </div>
+
+    <!-- Right Column: Receipt Ledger & Pro Exports -->
+    <div class="right-col">
+      <div class="card">
+        <div class="pro-actions">
+          <span>Accountant & Bank Tools:</span>
+          <div class="pro-btn-group">
+            <button class="btn-outline" onclick="handleProAction('import')">📥 Import Bank CSV 🔒</button>
+            <button class="btn-outline" onclick="handleProAction('csv')">📊 Export Excel/CSV 🔒</button>
+            <button class="btn-primary" onclick="handleProAction('print')">🖨️ Print Tax Report 🔒</button>
+          </div>
+        </div>
+
+        <h2>
+          <span>Saved Receipts</span>
+          <span id="filteredCount" style="font-size: 0.85rem; color: var(--muted); font-weight: 500;"></span>
+        </h2>
+
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Search store or note..." oninput="render()" />
+          <select id="filterCategory" onchange="render()">
+            <option value="ALL">All Categories</option>
+            <option value="Supplies & Equipment">Supplies & Equipment</option>
+            <option value="Car, Gas & Mileage">Car, Gas & Mileage</option>
+            <option value="Software & Internet">Software & Internet</option>
+            <option value="Meals & Travel">Meals & Travel</option>
+            <option value="Shipping & Packaging">Shipping & Packaging</option>
+            <option value="Home & Groceries">Home & Groceries</option>
+            <option value="Utilities & Bills">Utilities & Bills</option>
+          </select>
+          <select id="filterTax" onchange="render()">
+            <option value="ALL">All Types</option>
+            <option value="DEDUCTIBLE">Tax-Deductible Only</option>
+            <option value="PERSONAL">Personal Only</option>
+          </select>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Store / Note</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th style="text-align:right;">Amount</th>
+                <th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="receiptTableBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" style="display:none;">
+          No receipts match your filter. Add a receipt on the left to get started!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Upgrade to ClearBill Pro Modal (demo only — no key entry; buy on itch.io) -->
+<div id="upgradeModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Upgrade to ClearBill Pro</h3>
+    <p id="upgradeReason">You've reached the 10-receipt limit in the free browser demo.</p>
+
+    <ul class="perk-list">
+      <li>✅ <strong>Unlimited</strong> receipts & expense tracking</li>
+      <li>✅ <strong>1-Click CSV Import</strong> from any bank or credit card</li>
+      <li>✅ <strong>1-Click Tax Report</strong> (Printable PDF & Excel/CSV)</li>
+      <li>✅ <strong>100% Private & Offline</strong> — pay once, own forever</li>
+    </ul>
+
+    <a id="itchioCheckoutLink" href="https://zentroforge.itch.io/clearbill" target="_blank" rel="noopener" style="text-decoration:none;">
+      <button class="btn-accent" style="width:100%; padding: 12px; font-size: 1rem;">
+        Get ClearBill Pro on itch.io — $9.99
+      </button>
+    </a>
+
+    <div style="text-align:right; margin-top:14px;">
+      <button class="btn-outline" onclick="closeUpgradeModal()">Continue Free Demo</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const FREE_LIMIT = 10;
+  const STORAGE_KEY = 'clearbill_receipts_v1';
+
+  let receipts = [];
+  // Demo build: Pro is a separate file (clearbill-pro.html). There is no
+  // key, no unlock flag, and no unlock path in this file.
+  const isPro = false;
+
+  // Safe storage load: corrupted or wrong-shaped localStorage must never
+  // crash the app — fall back to the sample receipts instead.
+  function safeLoadJSON(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeLoadReceipts() {
+    const data = safeLoadJSON(STORAGE_KEY);
+    if (!Array.isArray(data)) return [];
+    return data.filter(r => r && typeof r === 'object'
+      && typeof r.merchant === 'string'
+      && typeof r.amount === 'number' && isFinite(r.amount)
+      && typeof r.category === 'string'
+      && typeof r.date === 'string'
+      && typeof r.deductible === 'boolean'
+      && typeof r.id === 'number' && isFinite(r.id));
+  }
+
+  // In-page toast (replaces blocking alert dialogs, which wedge test tabs).
+  let toastTimer = null;
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+
+  function init() {
+    document.getElementById('date').valueAsDate = new Date();
+    // Seed the 5 samples ONLY when the storage key is absent (first visit)
+    // or holds wrong-shaped data. A stored EMPTY array means the user deleted
+    // everything — it must stay empty, not resurrect the samples.
+    const stored = safeLoadJSON(STORAGE_KEY);
+    if (stored === null || !Array.isArray(stored)) {
+      loadSampleData();
+    } else {
+      receipts = safeLoadReceipts();
+    }
+    updateProUI();
+    render();
+  }
+
+  // Reset is gated by the two-step armReset() button handler (no blocking
+  // dialogs — those wedge test tabs). This function only (re)seeds.
+  function loadSampleData() {
+    const today = new Date().toISOString().slice(0, 10);
+    receipts = [
+      { id: 1, merchant: 'Shell Gas Station', amount: 42.50, category: 'Car, Gas & Mileage', date: today, notes: 'Client delivery route', deductible: true },
+      { id: 2, merchant: 'Staples Office Supply', amount: 68.90, category: 'Supplies & Equipment', date: today, notes: 'Thermal labels & ink', deductible: true },
+      { id: 3, merchant: 'Adobe / Cloud Storage', amount: 19.99, category: 'Software & Internet', date: today, notes: 'Monthly business tools', deductible: true },
+      { id: 4, merchant: 'Trader Joe’s', amount: 84.20, category: 'Home & Groceries', date: today, notes: 'Weekly household groceries', deductible: false },
+      { id: 5, merchant: 'USPS Shipping', amount: 27.40, category: 'Shipping & Packaging', date: today, notes: 'Customer orders', deductible: true }
+    ];
+    save();
+    render();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(receipts));
+    } catch (e) {
+      // Storage unavailable (private mode / full) — app keeps working in memory.
+    }
+  }
+
+  document.getElementById('expenseForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!isPro && receipts.length >= FREE_LIMIT) {
+      openUpgradeModal(`You've reached the ${FREE_LIMIT}-receipt limit in the free browser demo.`);
+      return;
+    }
+
+    const newItem = {
+      id: Date.now(),
+      merchant: document.getElementById('merchant').value.trim(),
+      amount: parseFloat(document.getElementById('amount').value),
+      category: document.getElementById('category').value,
+      date: document.getElementById('date').value,
+      notes: document.getElementById('notes').value.trim(),
+      deductible: document.getElementById('deductible').checked
+    };
+
+    receipts.unshift(newItem);
+    save();
+    this.reset();
+    document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('deductible').checked = true;
+    render();
+    jumpToTop(); // Back to the totals: the itch.io frame can't be finger-scrolled
+  });
+
+  // Two-step in-page confirm for destructive actions (no blocking dialogs).
+  // First click arms the button ("Click again to confirm" / "Confirm?") for
+  // 3s; a second click inside the window performs the action.
+  function armReset(btn) {
+    if (btn.dataset.armed) {
+      delete btn.dataset.armed;
+      btn.textContent = btn.dataset.label;
+      btn.classList.remove('btn-armed');
+      loadSampleData();
+      showToast('Sample data restored.');
+    } else {
+      btn.dataset.armed = '1';
+      btn.dataset.label = btn.textContent;
+      btn.textContent = 'Click again to confirm';
+      btn.classList.add('btn-armed');
+      setTimeout(() => {
+        if (btn.dataset.armed) {
+          delete btn.dataset.armed;
+          btn.textContent = btn.dataset.label;
+          btn.classList.remove('btn-armed');
+        }
+      }, 3000);
+    }
+  }
+
+  function armDelete(btn, id) {
+    if (btn.dataset.armed) {
+      deleteReceipt(id);
+    } else {
+      btn.dataset.armed = '1';
+      btn.textContent = 'Confirm?';
+      btn.classList.add('btn-armed');
+      setTimeout(() => {
+        if (btn.dataset.armed) {
+          delete btn.dataset.armed;
+          btn.textContent = '\u00d7';
+          btn.classList.remove('btn-armed');
+        }
+      }, 3000);
+    }
+  }
+
+  function deleteReceipt(id) {
+    receipts = receipts.filter(r => r.id !== id);
+    save();
+    render();
+  }
+
+  function handleProAction(action) {
+    if (!isPro) {
+      const messages = {
+        import: 'Importing bank/card CSV statements is a ClearBill Pro feature.',
+        csv: 'Exporting accountant-ready Excel/CSV spreadsheets is a ClearBill Pro feature.',
+        print: 'Generating clean printable tax reports is a ClearBill Pro feature.'
+      };
+      openUpgradeModal(messages[action]);
+      return;
+    }
+    // Demo: import/export are Pro-only (functions removed from this file).
+    if (action === 'print') window.print();
+  }
+
+  function openUpgradeModal(reason) {
+    if (reason) document.getElementById('upgradeReason').textContent = reason;
+    document.getElementById('upgradeModal').classList.add('open');
+  }
+
+  function closeUpgradeModal() {
+    document.getElementById('upgradeModal').classList.remove('open');
+  }
+
+  function updateProUI() {
+    const badge = document.getElementById('planBadge');
+    const topBtn = document.getElementById('upgradeTopBtn');
+    const statPlan = document.getElementById('statPlan');
+    if (isPro) {
+      badge.textContent = 'PRO UNLOCKED';
+      badge.classList.add('pro');
+      topBtn.style.display = 'none';
+      statPlan.textContent = 'Pro Lifetime';
+      statPlan.style.color = 'var(--primary)';
+      document.querySelectorAll('.pro-btn-group button').forEach(btn => {
+        btn.textContent = btn.textContent.replace(' 🔒', '');
+      });
+    }
+  }
+
+
+  // Phone jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead
+  function jumpToAdd() {
+    document.getElementById('expenseForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function jumpToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function render() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const catFilter = document.getElementById('filterCategory').value;
+    const taxFilter = document.getElementById('filterTax').value;
+
+    const total = receipts.reduce((sum, r) => sum + r.amount, 0);
+    const deductible = receipts.filter(r => r.deductible).reduce((sum, r) => sum + r.amount, 0);
+    const personal = total - deductible;
+
+    document.getElementById('statTotal').textContent = `$${total.toFixed(2)}`;
+    document.getElementById('statCount').textContent = `${receipts.length} receipt${receipts.length === 1 ? '' : 's'} logged`;
+    document.getElementById('statDeductible').textContent = `$${deductible.toFixed(2)}`;
+    document.getElementById('statEstSavings').textContent = `Est. ~$${(deductible * 0.25).toFixed(2)} tax savings (25%)`;
+    document.getElementById('statPersonal').textContent = `$${personal.toFixed(2)}`;
+
+    if (isPro) {
+      document.getElementById('statLimitNote').textContent = 'Unlimited receipts & exports';
+    } else {
+      const remaining = Math.max(0, FREE_LIMIT - receipts.length);
+      document.getElementById('statLimitNote').textContent = `${remaining} of ${FREE_LIMIT} free demo slots left`;
+      document.getElementById('statPlan').textContent = 'Free Demo';
+    }
+
+    // Category Breakdown Bars
+    const catTotals = {};
+    receipts.forEach(r => {
+      catTotals[r.category] = (catTotals[r.category] || 0) + r.amount;
+    });
+    const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+    const barsEl = document.getElementById('categoryBars');
+    if (sortedCats.length === 0) {
+      barsEl.innerHTML = '<div style="color:var(--muted); font-size:0.88rem;">No expenses yet.</div>';
+    } else {
+      barsEl.innerHTML = sortedCats.map(([cat, amt]) => {
+        const pct = total > 0 ? Math.round((amt / total) * 100) : 0;
+        return `
+          <div class="bar-item">
+            <div class="bar-top"><span>${escapeHTML(cat)}</span><span>$${amt.toFixed(2)} (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filter Table
+    const filtered = receipts.filter(r => {
+      const matchSearch = r.merchant.toLowerCase().includes(search) || (r.notes && r.notes.toLowerCase().includes(search));
+      const matchCat = catFilter === 'ALL' || r.category === catFilter;
+      const matchTax = taxFilter === 'ALL' || (taxFilter === 'DEDUCTIBLE' && r.deductible) || (taxFilter === 'PERSONAL' && !r.deductible);
+      return matchSearch && matchCat && matchTax;
+    });
+
+    document.getElementById('filteredCount').textContent = `Showing ${filtered.length} of ${receipts.length}`;
+    const tbody = document.getElementById('receiptTableBody');
+    const emptyState = document.getElementById('emptyState');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      emptyState.style.display = 'block';
+    } else {
+      emptyState.style.display = 'none';
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td style="white-space:nowrap; color:var(--muted);">${escapeHTML(r.date)}</td>
+          <td>
+            <div style="font-weight:700;">${escapeHTML(r.merchant)}</div>
+            ${r.notes ? `<div style="font-size:0.8rem; color:var(--muted);">${escapeHTML(r.notes)}</div>` : ''}
+          </td>
+          <td><span class="tag">${escapeHTML(r.category)}</span></td>
+          <td>${r.deductible ? '<span class="tax-pill">Tax-Deductible</span>' : '<span style="font-size:0.8rem; color:var(--muted);">Personal</span>'}</td>
+          <td style="text-align:right; font-weight:700;">$${r.amount.toFixed(2)}</td>
+          <td class="no-print" style="text-align:right;">
+            <button class="btn-danger-ghost" title="Delete" onclick="armDelete(this, ${r.id})">×</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  init();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>

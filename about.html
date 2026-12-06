@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Zentroforge</title>
+<meta name="description" content="Zentroforge makes free browser games and apps. Play in the browser — nothing to install, no account needed. Games are built with Godot; apps are built for the browser too.">
+<meta name="theme-color" content="#12141A">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "name": "About Zentroforge",
+  "url": "https://zentroforge.com/about.html",
+  "about": {
+    "@type": "Organization",
+    "name": "Zentroforge",
+    "url": "https://zentroforge.com",
+    "email": "zentroforge@gmail.com",
+    "description": "Zentroforge makes free browser games and apps. Games are built with Godot and play in the browser — nothing to install, no account needed.",
+    "sameAs": [
+      "https://zentroforge.itch.io",
+      "https://gamejolt.com/@Zentroforge",
+      "https://www.reddit.com/user/Zentroforge/"
+    ]
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --iron: #12141A;
+    --iron-2: #1B1E27;
+    --iron-3: #232733;
+    --ember: #FF6B1A;
+    --ember-hover: #FF7D38;
+    --volt: #22D3EE;
+    --offwhite: #F2F4F7;
+    --muted: #A8AEBD;
+    --line: #2E3342;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--iron);
+    color: var(--offwhite);
+    line-height: 1.6;
+  }
+  a { color: var(--volt); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 22px 0; border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: .2px; text-decoration: none; color: var(--offwhite); }
+  .brand span { color: var(--ember); }
+  nav a { color: var(--muted); text-decoration: none; font-weight: 600; margin-left: 20px; }
+  nav a:hover, nav a[aria-current="page"] { color: var(--ember); }
+  .btn {
+    display: inline-block;
+    background: var(--ember);
+    color: #12141A;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 13px 26px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--ember-hover); }
+  .btn.volt { background: var(--volt); }
+  :focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
+  .btn { transition: transform .15s ease, background .15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px) scale(.98); }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+  main { padding: 56px 0 48px; }
+  main h1 { font-size: 40px; line-height: 1.15; font-weight: 800; margin-bottom: 16px; }
+  main h1 span { color: var(--ember); }
+  main h2 { font-size: 26px; font-weight: 800; margin: 40px 0 10px; }
+  main h2 .volt { color: var(--volt); }
+  main p { color: var(--muted); margin-bottom: 16px; max-width: 720px; }
+  main p strong { color: var(--offwhite); }
+  .card {
+    background: var(--iron-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--ember); }
+  .card.apps:hover { border-color: var(--volt); }
+  .card h3 { font-size: 18px; margin-bottom: 6px; }
+  .card h3 .tag {
+    display: inline-block;
+    font-size: 12px; font-weight: 800;
+    border-radius: 999px; padding: 3px 10px; margin-right: 8px;
+    background: var(--ember); color: #12141A;
+  }
+  .card.apps h3 .tag { background: var(--volt); }
+  .card p { margin-bottom: 0; font-size: 15px; }
+  .card ul { list-style: none; }
+  .card li { padding: 8px 0 8px 26px; position: relative; color: var(--muted); }
+  .card li::before { content: "✓"; position: absolute; left: 0; color: var(--ember); font-weight: 800; }
+  .card.apps li::before { color: var(--volt); }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0 32px; color: var(--muted); font-size: 14px; text-align: center; }
+  footer nav a { margin: 0 10px; }
+  @media (max-width: 600px) {
+    main h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html">ZENTRO<span>FORGE</span></a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="https://zentroforge.itch.io">itch.io</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <h1>About <span>Zentroforge</span></h1>
+    <p><strong>Zentroforge makes free browser games and apps.</strong> Everything plays or runs in the browser — on phone or PC, nothing to install, no account needed to play.</p>
+    <p>We are a small, independent brand. Games are built with Godot, a free game engine, and free assets. Apps are built for the browser too. We build a little at a time, test it, and only then put it in front of players.</p>
+
+    <h2><span class="volt">Games</span> — free, in the browser</h2>
+    <div class="card">
+      <h3><span class="tag">IN PLAYTESTING</span> REARRANGE</h3>
+      <p>Our first game — in playtesting now (Dec 5–6, 2026). A side-view platformer where you drag the room&rsquo;s furniture into place to build your own path — then run and jump through the room you just arranged. One room is one level: arrange first, then run to the door.</p>
+    </div>
+    <div class="card">
+      <h3><span class="tag">IN PLAYTESTING</span> PACT-GRID</h3>
+      <p>A supply-chain and sabotage strategy game — in playtesting now (Dec 5–6, 2026).</p>
+    </div>
+    <p>More games are in planning, with working titles that may change: BLACKOUT // DISPATCH (asymmetric stealth), OPPOSITES (one input, two mirrored characters), and DUE BACK (living books run away from the librarian). Nothing else is released yet — this page will say so when a game is ready to play.</p>
+    <p>Games are also on <a href="https://zentroforge.itch.io">itch.io</a> (free or pay-what-you-want) and <a href="https://gamejolt.com/@Zentroforge">Game Jolt</a>.</p>
+
+    <h2>Apps — <span class="volt">live now</span></h2>
+    <div class="card apps">
+      <h3><span class="tag">LIVE NOW</span> PyEasy</h3>
+      <p><strong>Zero-Setup Python Playground.</strong> Learn real Python in the browser — 27 lessons, 3 free, 8 mini-projects, and Pro for $9.99. Ages 12+.</p>
+      <p style="margin-top: 8px;"><a href="https://zentroforge.itch.io/pyeasy">Play now on itch.io</a></p>
+    </div>
+    <div class="card apps">
+      <h3><span class="tag">LIVE NOW</span> ClearBill</h3>
+      <p><strong>Receipts, sorted. Taxes, ready.</strong> Organize receipts, track tax write-offs, and see your savings live. Free demo, Pro for $9.99.</p>
+      <p style="margin-top: 8px;"><a href="https://zentroforge.itch.io/clearbill">Try it on itch.io</a></p>
+    </div>
+    <div class="card apps">
+      <h3><span class="tag">LIVE NOW</span> PayoffPath</h3>
+      <p><strong>Debt Snow — the debt snowball planner.</strong> List your debts, pick Snowball or Avalanche, and see exactly when you&rsquo;ll be debt-free. Free demo, Pro for $15.</p>
+      <p style="margin-top: 8px;"><a href="https://zentroforge.itch.io/payoffpath">Try it on itch.io</a></p>
+    </div>
+    <p>Get both money apps together — <a href="https://itch.io/s/229928/financial-clarity-pack"><strong>Financial Clarity Pack</strong></a>: ClearBill Pro + PayoffPath Pro for $19.99 (regularly $24.99), through Dec 31, 2026.</p>
+
+    <h2>What we do — and what we do not do</h2>
+    <div class="card">
+      <ul>
+        <li>Free demos that run in the browser. No installs, no accounts needed to play. Full versions are paid downloads on itch.io.</li>
+        <li>No accounts needed to play. We do not collect kids&rsquo; data, and we do not run ads inside games.</li>
+        <li>Small scope, tested before release. If a game is not fun yet, it stays in the workshop.</li>
+      </ul>
+    </div>
+
+    <h2>How to reach us</h2>
+    <p>Questions, or a game that is not working? Email <a href="mailto:zentroforge@gmail.com">zentroforge@gmail.com</a>. You can also find us on <a href="https://zentroforge.itch.io">itch.io</a>, <a href="https://gamejolt.com/@Zentroforge">Game Jolt</a>, and <a href="https://www.reddit.com/user/Zentroforge/">Reddit</a>.</p>
+
+    <div class="cta-row">
+      <a class="btn" href="https://zentroforge.itch.io">Play on itch.io</a>
+      <a class="btn volt" href="index.html" style="background: transparent; color: var(--offwhite); border: 2px solid var(--volt);">Back to the home page</a>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+    </nav>
+    <p style="margin-top: 12px;">Zentroforge · Games and apps, free in the browser · <a href="mailto:zentroforge@gmail.com">zentroforge@gmail.com</a></p>
+    <p>&copy; 2026 Zentroforge</p>
+  </div>
+</footer>
+
+</body>
+</html>

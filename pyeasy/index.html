@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyEasy — Zero-Setup Python Playground</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#FF6B1A" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #162033;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+      --pro: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo {
+      height: 32px;
+      width: 32px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--pro));
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+
+    .status-dot.ready { background: var(--success); }
+
+    .xp-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .btn-pro {
+      background: linear-gradient(135deg, #9333ea, #6366f1);
+      color: #fff;
+    }
+    .btn-pro:hover { opacity: 0.92; }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 315px 1fr 1fr;
+      min-height: 0;
+    }
+
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    aside {
+      background: var(--panel-alt);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 1024px) {
+      aside { max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .lesson-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lesson-item:hover { border-color: var(--accent); }
+    .lesson-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .lesson-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lesson-name { font-size: 0.88rem; font-weight: 600; }
+    .lesson-sub { font-size: 0.74rem; color: var(--muted); }
+
+    .tag-free {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tag-pro {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Upgrade pack badges — one color per tier (Zentroforge palette). */
+    .tag-pack1 {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.16);
+      color: #67e8f9;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tag-pack2 {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tag-pack3 {
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tag-new {
+      font-size: 0.62rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .editor-pane {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .lesson-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lesson-card h2 { font-size: 1.18rem; color: #fff; }
+    .lesson-card p { font-size: 0.93rem; line-height: 1.55; color: #cbd5e1; }
+
+    code {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      color: #7dd3fc;
+    }
+
+    .task-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .hint-box {
+      display: none;
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--warning);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #fde68a;
+    }
+
+    /* Jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead.
+       Pinned at the top of the page (sticky, first child of body) so it stays visible
+       even when the user is scrolled down at the output console after finishing a
+       lesson. Same pattern as ClearBill / PayoffPath (Dec 5). */
+    .jumpbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 20px 12px;
+      background: var(--bg);
+    }
+    .jumpbar .btn-primary, .jumpbar .btn-secondary { padding: 9px 14px; font-size: 0.92rem; }
+
+    /* Scroll targets must clear the sticky jump bar (~55px tall). Without
+       this, scrollIntoView(block:"start") parks the target under the opaque
+       bar — Lesson 1's button was hidden there, so the list looked like it
+       started at Lesson 2 (Dario, Dec 5). Applies to the lesson list, the
+       code toolbar (jumpToEditor), and the paywall card (locked lessons). */
+    #lessonList, .code-toolbar, #paywallCard { scroll-margin-top: 64px; }
+
+    .code-wrapper {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 230px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .code-toolbar {
+      background: var(--panel);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    textarea#codeEditor {
+      flex: 1;
+      width: 100%;
+      min-height: 220px;
+      background: #0b1120;
+      color: #e2e8f0;
+      border: none;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      tab-size: 4;
+    }
+
+    .output-pane {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .console-box {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 190px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      color: #a7f3d0;
+    }
+
+    .feedback-banner {
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback-success {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+
+    .feedback-error {
+      display: block;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+    }
+
+    .feedback-info {
+      display: block;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .paywall-card {
+      background: var(--panel);
+      border: 1px solid var(--pro);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .modal-box input:focus { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- Jump bar: the itch.io frame can't be finger-scrolled on phones, so jump instead.
+       Always visible at the top of the page. "Games" goes back to zentroforge.com
+       (the entrance — Games + Apps lists). "Lessons" goes back to the lesson list,
+       "Editor" goes back to the code editor, "Next Lesson" appears after a lesson
+       is completed. -->
+  <div class="jumpbar">
+    <a class="btn-secondary" href="https://zentroforge.com" target="_top" rel="noopener" style="text-decoration:none;display:inline-block;">&#8592; Games</a>
+    <button class="btn-primary" onclick="jumpToLessons()">&#8593; Lessons</button>
+    <button class="btn-secondary" onclick="jumpToEditor()">&#8595; Editor</button>
+    <button class="btn-primary" id="jumpNextBtn" style="display:none;" onclick="goNextLesson()">Next Lesson &#8594;</button>
+  </div>
+
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="zentroforge-badge-128.png" alt="Zentroforge" />
+      <span>PyEasy</span>
+      <span class="brand-badge">ZERO-SETUP PYTHON PLAYGROUND</span>
+    </div>
+    <div class="header-controls">
+      <div class="status-pill">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">Loading Python Engine...</span>
+      </div>
+      <div class="xp-pill" id="xpDisplay">0 XP • 0/27 Done</div>
+      <button class="btn-pro" id="openUpgradeBtn">Unlock Pro ($9.99)</button>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="section-title">27-Lesson Interactive Path</div>
+      <div id="lessonList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </aside>
+
+    <section class="editor-pane">
+      <div class="lesson-card" id="lessonCard">
+        <h2 id="lessonTitle">1. Say Hello to Python</h2>
+        <p id="lessonConcept"></p>
+        <div class="task-box" id="lessonTask"></div>
+        <div class="hint-box" id="lessonHint"></div>
+      </div>
+
+      <div class="paywall-card" id="paywallCard">
+        <span class="tag-pro" id="paywallTag">PRO COURSE LESSON</span>
+        <h3 id="paywallTitle">Unlock All 27 Lessons & 8 Guided Projects</h3>
+        <p id="paywallText" style="color:var(--muted);max-width:440px;font-size:0.92rem;line-height:1.5;">
+          Lessons 1–3 are completely free. Upgrade once to unlock all 27 lessons, OOP basics, and 8 hands-on Python projects.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="btn-pro" id="paywallUpgradeBtn">Get Pro License Key ($9.99)</button>
+          <button class="btn-secondary" id="paywallBackBtn">← Back to lessons</button>
+        </div>
+      </div>
+
+      <div class="code-wrapper" id="editorWrapper">
+        <div class="code-toolbar">
+          <span style="font-size:0.8rem;color:var(--muted);font-weight:600;">main.py</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" id="lessonsBtn">← Lessons</button>
+            <button class="btn-secondary" id="hintBtn">Show Hint</button>
+            <button class="btn-secondary" id="resetBtn">Reset Code</button>
+            <button class="btn-secondary" id="downloadBtn">⬇ Download .py</button>
+            <button class="btn-primary" id="runBtn" disabled>▶ Run Python</button>
+          </div>
+        </div>
+        <textarea id="codeEditor" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <section class="output-pane">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="section-title">Live Output Console</div>
+        <button class="btn-secondary" id="nextLessonBtn" style="display:none;">Next Lesson →</button>
+      </div>
+      <div class="console-box" id="consoleOutput">Click "Run Python" to see your code run live...</div>
+      <div class="feedback-banner" id="feedbackBanner"></div>
+    </section>
+  </main>
+
+  <!-- Pro License Key Unlock Modal -->
+  <div class="modal-backdrop" id="licenseModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Unlock PyEasy</h3>
+        <button class="btn-secondary" id="closeModalBtn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span><span class="tag-pro">PRO</span>&nbsp; Lessons 4–12</span><span style="color:var(--muted);">$9.99</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span><span class="tag-pack1">PACK 1</span>&nbsp; Lessons 13–17 · Real-World Tools</span><span style="color:var(--muted);">$5</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span><span class="tag-pack2">PACK 2</span>&nbsp; Lessons 18–22 · Logic &amp; OOP</span><span style="color:var(--muted);">$5</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span><span class="tag-pack3">PACK 3</span>&nbsp; Lessons 23–27 · Capstone Projects</span><span style="color:var(--muted);">$5</span></div>
+        <div style="display:flex;justify-content:space-between;gap:10px;"><span><strong>COMPLETE EDITION</strong>&nbsp; Pro + all 3 packs · save $5</span><span style="color:var(--muted);">$19.99</span></div>
+        <p style="color:var(--muted);font-size:0.82rem;line-height:1.5;margin-top:4px;">Each key unlocks its pack and every pack below it. Complete Edition unlocks everything. Lessons 1–3 are free.</p>
+      </div>
+      <p style="color:var(--muted);font-size:0.9rem;line-height:1.5;">
+        Already purchased a license key on itch.io? Paste it below to unlock.
+      </p>
+      <input type="text" id="licenseInput" placeholder="Enter your license key" />
+      <div id="licenseMsg" style="font-size:0.84rem;color:var(--warning);display:none;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+        <a id="buyLink" href="https://zentroforge.itch.io/pyeasy" target="_blank" rel="noopener" style="text-decoration:none;">
+          <button type="button" class="btn-secondary">Buy on itch.io</button>
+        </a>
+        <button type="button" class="btn-pro" id="activateKeyBtn">Activate Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Store: itch.io (Zentroforge's store). Dario creates the PyEasy project page
+    // on itch.io with the slug "pyeasy" — this URL must match that page.
+    const CHECKOUT_URL = "https://zentroforge.itch.io/pyeasy";
+    // License keys are validated by pattern, not a hardcoded list.
+    // Each key is exactly 14 characters (letters + digits) and unlocks its tier
+    // plus every tier below it (cumulative):
+    //   PY... = Pro (lessons 4-12)
+    //   P1... = Upgrade Pack 1 (lessons 13-17) + Pro
+    //   P2... = Upgrade Pack 2 (lessons 18-22) + Pack 1 + Pro
+    //   P3... = Upgrade Pack 3 (lessons 23-27) + Pack 2 + Pack 1 + Pro
+    // Real buyer keys are issued by the storefront (itch.io).
+    // Upgrade packs are sold separately, for a fee.
+    const TIER_ORDER = ["free", "pro", "pack1", "pack2", "pack3"];
+    const KEY_TIERS = { PY: "pro", P1: "pack1", P2: "pack2", P3: "pack3" };
+    function tiersForKey(key) {
+      if (!/^[A-Z0-9]{14}$/.test(key)) return null;
+      const top = KEY_TIERS[key.slice(0, 2)];
+      if (!top) return null;
+      const topIdx = TIER_ORDER.indexOf(top);
+      return TIER_ORDER.slice(1, topIdx + 1); // pro..top (skip "free", always unlocked)
+    }
+
+    const LESSONS = [
+      // --- FREE STARTER LESSONS (1-3) ---
+      {
+        id: "l1",
+        tier: "free",
+        title: "1. Say Hello to Python",
+        subtitle: "Your very first command",
+        concept: "In Python, the <code>print()</code> command displays text on the screen. Anything inside quotes <code>\" \"</code> is treated as text.",
+        task: "<strong>Your Goal:</strong> Make Python print <code>Hello Python!</code> to the console.",
+        starterCode: "# Click Run Python, then update the message!\nprint(\"Hello World!\")",
+        hint: "Change the text inside the quotes so it reads: print(\"Hello Python!\")",
+        check: (out) => out.trim() === "Hello Python!"
+      },
+      {
+        id: "l2",
+        tier: "free",
+        title: "2. Variables & Instant Math",
+        subtitle: "Storing numbers in labeled boxes",
+        concept: "A <strong>variable</strong> is just a named box that holds data. Python can calculate totals automatically using <code>+</code>, <code>-</code>, <code>*</code>, and <code>/</code>.",
+        task: "<strong>Your Goal:</strong> Set <code>price = 15</code> and <code>quantity = 3</code>, then print <code>total</code> (output: <code>45</code>).",
+        starterCode: "price = 15\nquantity = 2\ntotal = price * quantity\nprint(total)",
+        hint: "Change quantity = 2 to quantity = 3 and click Run Python!",
+        check: (out) => out.trim() === "45"
+      },
+      {
+        id: "l3",
+        tier: "free",
+        title: "3. Smart Decisions with if",
+        subtitle: "Teaching code to choose",
+        concept: "Python uses <code>if</code> and <code>else</code> to make decisions. Notice how lines under <code>if</code> are indented with 4 spaces.",
+        task: "<strong>Your Goal:</strong> Change <code>battery</code> to <code>15</code> so Python prints <code>Plug in charger!</code>.",
+        starterCode: "battery = 80\n\nif battery < 20:\n    print(\"Plug in charger!\")\nelse:\n    print(\"Battery looks good!\")",
+        hint: "Set battery = 15 on line 1 so battery < 20 becomes true.",
+        check: (out) => out.trim() === "Plug in charger!"
+      },
+
+      // --- CORE PRO LESSONS (4-12) ---
+      {
+        id: "l4",
+        tier: "pro",
+        title: "4. Friendly f-Strings",
+        subtitle: "Mixing variables inside text",
+        concept: "Put an <code>f</code> right before quotes (<code>f\"Hi {name}\"</code>) to drop variables straight inside a sentence cleanly.",
+        task: "<strong>Your Goal:</strong> Set <code>name = \"Maya\"</code> and <code>streak = 7</code> so it prints <code>Maya has a 7-day streak!</code>.",
+        starterCode: "name = \"Alex\"\nstreak = 3\nprint(f\"{name} has a {streak}-day streak!\")",
+        hint: "Update name to \"Maya\" and streak to 7.",
+        check: (out) => out.trim() === "Maya has a 7-day streak!"
+      },
+      {
+        id: "l5",
+        tier: "pro",
+        title: "5. Loops Made Easy",
+        subtitle: "Repeat tasks in 2 lines",
+        concept: "Instead of writing <code>print()</code> five times, a <code>for</code> loop repeats an action automatically using <code>range()</code>.",
+        task: "<strong>Your Goal:</strong> Loop through <code>range(1, 6)</code> so Python prints the numbers <code>1</code> through <code>5</code>.",
+        starterCode: "for number in range(1, 4):\n    print(number)",
+        hint: "range(1, 6) stops right before 6, printing 1, 2, 3, 4, 5.",
+        check: (out) => out.trim().replace(/\r/g, "") === "1\n2\n3\n4\n5"
+      },
+      {
+        id: "l6",
+        tier: "pro",
+        title: "6. Lists & Collections",
+        subtitle: "Organizing multiple items",
+        concept: "A Python <strong>list</strong> holds multiple items inside square brackets <code>[ ]</code>. You can add items with <code>.append()</code>.",
+        task: "<strong>Your Goal:</strong> Add <code>\"Eggs\"</code> to the <code>groceries</code> list and print the updated list.",
+        starterCode: "groceries = [\"Milk\", \"Bread\"]\n# Add Eggs below:\n\nprint(groceries)",
+        hint: "Add groceries.append(\"Eggs\") on line 3 before print(groceries).",
+        check: (out) => out.includes("['Milk', 'Bread', 'Eggs']")
+      },
+      {
+        id: "l7",
+        tier: "pro",
+        title: "7. Dictionaries (Key-Value)",
+        subtitle: "Real-world profile & product data",
+        concept: "A <strong>dictionary</strong> stores labeled pairs like <code>{\"item\": \"Coffee\", \"price\": 4}</code>—just like a mini database.",
+        task: "<strong>Your Goal:</strong> Change <code>product[\"price\"]</code> to <code>29</code> and print <code>product[\"price\"]</code>.",
+        starterCode: "product = {\"name\": \"PyEasy Pro\", \"price\": 15}\n# Update price to 29 below:\n\nprint(product[\"price\"])",
+        hint: "Write product[\"price\"] = 29 on line 3.",
+        check: (out) => out.trim() === "29"
+      },
+      {
+        id: "l8",
+        tier: "pro",
+        title: "8. Functions: Reusable Blocks",
+        subtitle: "Write once, run anywhere",
+        concept: "A <strong>function</strong> (<code>def</code>) wraps logic into a reusable tool that accepts inputs and returns a result.",
+        task: "<strong>Your Goal:</strong> Call <code>double(25)</code> inside <code>print()</code> so it outputs <code>50</code>.",
+        starterCode: "def double(x):\n    return x * 2\n\nprint(double(10))",
+        hint: "Change double(10) to double(25).",
+        check: (out) => out.trim() === "50"
+      },
+      {
+        id: "l9",
+        tier: "pro",
+        title: "9. String Cleanup Tools",
+        subtitle: "Formatting messy user text",
+        concept: "Python strings come with built-in helpers like <code>.strip()</code> (removes extra spaces) and <code>.upper()</code>.",
+        task: "<strong>Your Goal:</strong> Clean up <code>raw_code</code> using <code>.strip().upper()</code> so it prints <code>VIP2026</code>.",
+        starterCode: "raw_code = \"  vip2026  \"\nclean_code = raw_code.strip()\nprint(clean_code)",
+        hint: "Chain .upper() onto raw_code.strip().upper()",
+        check: (out) => out.trim() === "VIP2026"
+      },
+      {
+        id: "l10",
+        tier: "pro",
+        title: "10. Project 1: Tip & Bill Splitter",
+        subtitle: "Practical everyday calculator",
+        concept: "Combine variables, percentages, and division to build a restaurant bill splitter for a group dinner.",
+        task: "<strong>Your Goal:</strong> Split a <code>$100</code> bill with a <code>20%</code> tip across <code>4</code> friends. Print the per-person share (<code>30.0</code>).",
+        starterCode: "bill = 100\ntip_percent = 0.20\nfriends = 5\n\ntotal = bill + (bill * tip_percent)\nper_person = total / friends\nprint(per_person)",
+        hint: "Change friends = 5 to friends = 4, then click Run Python to verify that total / friends prints 30.0!",
+        check: (out) => out.trim() === "30.0"
+      },
+      {
+        id: "l11",
+        tier: "pro",
+        title: "11. Project 2: Password Generator",
+        subtitle: "Using Python's random module",
+        concept: "Python includes built-in modules like <code>random</code>. Here we pick random characters to generate a strong password.",
+        task: "<strong>Your Goal:</strong> Change password length from <code>6</code> to <code>10</code> characters and print the generated password.",
+        starterCode: "import random\n\nchars = \"abcdefghijkmnpqrstuvwxyz23456789!@#\"\npassword = \"\".join(random.choice(chars) for _ in range(6))\nprint(password)",
+        hint: "Change range(6) to range(10) so the printed password is 10 characters long.",
+        check: (out) => /^[abcdefghijkmnpqrstuvwxyz23456789!@#]{10}$/.test(out.trim()),
+        // The output alone can't prove the student did the lesson: any
+        // 10-char string would pass. Require range(10) in the code too.
+        codeCheck: (code) => /range\s*\(\s*10\s*\)/.test(code)
+      },
+      {
+        id: "l12",
+        tier: "pro",
+        title: "12. Project 3: Mini Quiz Grader",
+        subtitle: "Graduating core fundamentals",
+        concept: "Loop through answers, compare them to the answer key, and calculate the final score automatically!",
+        task: "<strong>Your Goal:</strong> Fix <code>student_answers</code> so all 3 match <code>answer_key</code> and print <code>Score: 3/3</code>.",
+        starterCode: "answer_key = [\"A\", \"C\", \"B\"]\nstudent_answers = [\"A\", \"B\", \"B\"]\n\nscore = 0\nfor i in range(len(answer_key)):\n    if student_answers[i] == answer_key[i]:\n        score += 1\n\nprint(f\"Score: {score}/3\")",
+        hint: "Change the second item in student_answers from \"B\" to \"C\".",
+        check: (out) => out.trim() === "Score: 3/3"
+      },
+
+      // --- BATCH 1 UPGRADE PACK: REAL-WORLD TOOLS (13-17) ---
+      {
+        id: "l13",
+        tier: "pack1",
+        badge: "BATCH 1",
+        title: "13. String Slicing & Extraction",
+        subtitle: "Pulling parts out of text",
+        concept: "You can slice pieces of any text using square brackets <code>text[start:end]</code>. Python starts counting at index <code>0</code>!",
+        task: "<strong>Your Goal:</strong> Slice <code>order_id = \"ORD-2026-VIP\"</code> so Python prints only <code>2026</code>.",
+        starterCode: "order_id = \"ORD-2026-VIP\"\nyear = order_id[0:3]\nprint(year)",
+        hint: "Index 4 is '2' and index 8 stops right after '6'. Try order_id[4:8].",
+        check: (out) => out.trim() === "2026"
+      },
+      {
+        id: "l14",
+        tier: "pack1",
+        badge: "BATCH 1",
+        title: "14. List Comprehensions",
+        subtitle: "One-line data transformations",
+        concept: "A <strong>list comprehension</strong> builds a new list in one clean line: <code>[x * 2 for x in numbers]</code>.",
+        task: "<strong>Your Goal:</strong> Apply a 50% discount (<code>p * 0.5</code>) to every price in <code>prices</code> so it prints <code>[10.0, 20.0, 30.0]</code>.",
+        starterCode: "prices = [20, 40, 60]\nsale_prices = [p for p in prices]\nprint(sale_prices)",
+        hint: "Change [p for p in prices] to [p * 0.5 for p in prices].",
+        check: (out) => out.trim() === "[10.0, 20.0, 30.0]"
+      },
+      {
+        id: "l15",
+        tier: "pack1",
+        badge: "BATCH 1",
+        title: "15. Built-In Math & Rounding",
+        subtitle: "Using Python's math module",
+        concept: "Python's <code>math</code> module gives you instant access to square roots (<code>math.sqrt</code>), rounding up (<code>math.ceil</code>), and constants.",
+        task: "<strong>Your Goal:</strong> Import <code>math</code> and use <code>math.ceil(4.2)</code> to round up to <code>5</code>.",
+        starterCode: "import math\n\nboxes_needed = 4.2\nprint(boxes_needed)",
+        hint: "Use print(math.ceil(boxes_needed)) to round 4.2 up to 5.",
+        check: (out) => out.trim() === "5"
+      },
+      {
+        id: "l16",
+        tier: "pack1",
+        badge: "BATCH 1",
+        title: "16. Bulletproof Code (try/except)",
+        subtitle: "Handling errors without crashing",
+        concept: "When user input might fail (like dividing by zero), wrap risky code in <code>try:</code> and catch mistakes cleanly with <code>except:</code>.",
+        task: "<strong>Your Goal:</strong> Catch the division error so Python prints <code>Cannot divide by zero!</code> instead of crashing.",
+        starterCode: "try:\n    result = 100 / 0\n    print(result)\nexcept ZeroDivisionError:\n    print(\"Fix this message\")",
+        hint: "Change \"Fix this message\" inside except to \"Cannot divide by zero!\".",
+        check: (out) => out.trim() === "Cannot divide by zero!"
+      },
+      {
+        id: "l17",
+        tier: "pack1",
+        badge: "BATCH 1",
+        title: "17. Reading & Writing Files",
+        subtitle: "Saving notes with open()",
+        concept: "Python saves data to files using <code>with open(\"file.txt\", \"w\") as f:</code> and reads it back with <code>\"r\"</code> mode.",
+        task: "<strong>Your Goal:</strong> Write <code>\"PyEasy Rocks!\"</code> into <code>notes.txt</code>, read it back, and print it.",
+        starterCode: "with open(\"notes.txt\", \"w\") as f:\n    f.write(\"Hello File\")\n\nwith open(\"notes.txt\", \"r\") as f:\n    print(f.read())",
+        hint: "Update f.write(\"Hello File\") to f.write(\"PyEasy Rocks!\").",
+        check: (out) => out.trim() === "PyEasy Rocks!"
+      },
+
+      // --- BATCH 2 UPGRADE PACK: LEVEL-UP LOGIC & OOP BASICS (18-22) ---
+      {
+        id: "l18",
+        tier: "pack2",
+        badge: "BATCH 2",
+        title: "18. Tuples & Unique Sets",
+        subtitle: "Locked pairs & removing duplicates",
+        concept: "A <strong>set</strong> (<code>set(items)</code>) automatically removes duplicate values from a list—super handy for cleaning emails or tags!",
+        task: "<strong>Your Goal:</strong> Convert <code>emails</code> into a <code>set</code> so <code>len(unique_emails)</code> prints <code>3</code>.",
+        starterCode: "emails = [\"a@py.io\", \"b@py.io\", \"a@py.io\", \"c@py.io\"]\nunique_emails = emails\nprint(len(unique_emails))",
+        hint: "Change unique_emails = emails to unique_emails = set(emails).",
+        check: (out) => out.trim() === "3"
+      },
+      {
+        id: "l19",
+        tier: "pack2",
+        badge: "BATCH 2",
+        title: "19. Nested Loops & Grids",
+        subtitle: "Looping through rows and columns",
+        concept: "You can put a <code>for</code> loop inside another <code>for</code> loop to inspect grids, tables, or scoreboards.",
+        task: "<strong>Your Goal:</strong> Sum every number inside <code>matrix</code> so Python prints <code>21</code>.",
+        starterCode: "matrix = [[1, 2, 3], [4, 5, 6]]\ntotal = 0\n\nfor row in matrix:\n    for num in row:\n        # Add num to total here:\n        pass\n\nprint(total)",
+        hint: "Replace pass with total += num inside the inner loop.",
+        check: (out) => out.trim() === "21"
+      },
+      {
+        id: "l20",
+        tier: "pack2",
+        badge: "BATCH 2",
+        title: "20. Lambda Quick Functions",
+        subtitle: "Tiny single-line helpers",
+        concept: "A <strong>lambda</strong> creates a compact function without <code>def</code>: <code>add_tax = lambda p: p * 1.1</code>.",
+        task: "<strong>Your Goal:</strong> Write a lambda <code>triple = lambda x: x * 3</code> and print <code>triple(7)</code> (output: <code>21</code>).",
+        starterCode: "triple = lambda x: x * 2\nprint(triple(7))",
+        hint: "Change x * 2 to x * 3 so triple(7) returns 21.",
+        check: (out) => out.trim() === "21"
+      },
+      {
+        id: "l21",
+        tier: "pack2",
+        badge: "BATCH 2",
+        title: "21. Bug Hunter Challenge",
+        subtitle: "Spotting & fixing real bugs",
+        concept: "Real programmers spend half their time debugging! Watch out for string vs. integer math (<code>int(\"25\")</code>).",
+        task: "<strong>Your Goal:</strong> Fix the bug so <code>age</code> converts to an integer and prints <code>Next year: 26</code>.",
+        starterCode: "age_input = \"25\"\nnext_age = age_input + 1\nprint(f\"Next year: {next_age}\")",
+        hint: "Wrap age_input in int(age_input) on line 2: next_age = int(age_input) + 1.",
+        check: (out) => out.trim() === "Next year: 26"
+      },
+      {
+        id: "l22",
+        tier: "pack2",
+        badge: "BATCH 2",
+        title: "22. Intro to Classes (OOP)",
+        subtitle: "Building custom object blueprints",
+        concept: "A <code>class</code> is a blueprint for creating objects with their own data (<code>self.name</code>) and actions (methods).",
+        task: "<strong>Your Goal:</strong> Create a <code>Player(\"Nova\", 100)</code> and call <code>p1.status()</code> to print <code>Nova: 100 HP</code>.",
+        starterCode: "class Player:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def status(self):\n        print(f\"{self.name}: {self.hp} HP\")\n\np1 = Player(\"Guest\", 50)\np1.status()",
+        hint: "Change Player(\"Guest\", 50) to Player(\"Nova\", 100).",
+        check: (out) => out.trim() === "Nova: 100 HP"
+      },
+
+      // --- BATCH 3 UPGRADE PACK: CAPSTONE MINI-PROJECTS (23-27) ---
+      {
+        id: "l23",
+        tier: "pack3",
+        badge: "BATCH 3",
+        title: "23. Project 4: Number Guessing Logic",
+        subtitle: "Conditionals & guess evaluation",
+        concept: "Combine <code>if / elif / else</code> to evaluate a player's guess against a secret number and give helpful feedback.",
+        task: "<strong>Your Goal:</strong> Set <code>secret = 42</code> and <code>guess = 42</code> so Python prints <code>Exact match!</code>.",
+        starterCode: "secret = 42\nguess = 30\n\nif guess == secret:\n    print(\"Exact match!\")\nelif guess < secret:\n    print(\"Too low!\")\nelse:\n    print(\"Too high!\")",
+        hint: "Change guess = 30 to guess = 42.",
+        check: (out) => out.trim() === "Exact match!"
+      },
+      {
+        id: "l24",
+        tier: "pack3",
+        badge: "BATCH 3",
+        title: "24. Project 5: Daily Expense Tracker",
+        subtitle: "Summing real-world spending",
+        concept: "Use a list of expense dictionaries and <code>sum()</code> to calculate total spending in seconds.",
+        task: "<strong>Your Goal:</strong> Add a <code>\"Snacks\"</code> expense of <code>15</code> to <code>expenses</code> so total prints <code>100</code>.",
+        starterCode: "expenses = [\n    {\"item\": \"Coffee\", \"cost\": 5},\n    {\"item\": \"Lunch\", \"cost\": 80}\n]\n\ntotal = sum(e[\"cost\"] for e in expenses)\nprint(total)",
+        hint: "Add {\"item\": \"Snacks\", \"cost\": 15} inside the expenses list.",
+        check: (out) => out.trim() === "100"
+      },
+      {
+        id: "l25",
+        tier: "pack3",
+        badge: "BATCH 3",
+        title: "25. Project 6: Rock-Paper-Scissors",
+        subtitle: "Game rules & random opponent",
+        concept: "Use <code>random.choice()</code> for the computer's move and write clean win/tie logic.",
+        task: "<strong>Your Goal:</strong> Set <code>player_move = \"rock\"</code> and <code>ai_move = \"scissors\"</code> so it prints <code>You win!</code>.",
+        starterCode: "player_move = \"paper\"\nai_move = \"scissors\"\n\nif player_move == ai_move:\n    print(\"Tie game!\")\nelif (player_move == \"rock\" and ai_move == \"scissors\") or \\\n     (player_move == \"paper\" and ai_move == \"rock\") or \\\n     (player_move == \"scissors\" and ai_move == \"paper\"):\n    print(\"You win!\")\nelse:\n    print(\"AI wins!\")",
+        hint: "Set player_move = \"rock\" while ai_move = \"scissors\".",
+        check: (out) => out.trim() === "You win!"
+      },
+      {
+        id: "l26",
+        tier: "pack3",
+        badge: "BATCH 3",
+        title: "26. Project 7: Contact Book Lookup",
+        subtitle: "Searching dictionary records",
+        concept: "Use <code>.get(name, \"Not found\")</code> on a dictionary so lookups never crash when a contact is missing.",
+        task: "<strong>Your Goal:</strong> Look up <code>\"Elena\"</code> in <code>contacts</code> and print her phone number (<code>555-0199</code>).",
+        starterCode: "contacts = {\n    \"Liam\": \"555-0110\",\n    \"Elena\": \"555-0199\"\n}\n\nlookup = \"Liam\"\nprint(contacts.get(lookup, \"Not found\"))",
+        hint: "Change lookup = \"Liam\" to lookup = \"Elena\".",
+        check: (out) => out.trim() === "555-0199"
+      },
+      {
+        id: "l27",
+        tier: "pack3",
+        badge: "BATCH 3",
+        title: "27. Project 8: Word Scramble Solver",
+        subtitle: "Final 27-lesson graduation project",
+        concept: "Combine string sorting (<code>sorted(word)</code>) to check if a scrambled word matches a target secret word!",
+        task: "<strong>Your Goal:</strong> Unscramble <code>scrambled = \"YHPTOX\"</code> into <code>\"PYTHON\"</code> and print <code>PYTHON</code>.",
+        starterCode: "scrambled = \"YHPTOX\"\nsecret_word = \"PYTHON\"\n\nif sorted(scrambled) == sorted(secret_word):\n    print(secret_word)\nelse:\n    print(\"Try again\")",
+        hint: "Change scrambled = \"YHPTOX\" to scrambled = \"NOHTYP\" so sorted() matches PYTHON.",
+        check: (out) => out.trim() === "PYTHON"
+      }
+    ];
+
+    // Safe localStorage JSON read: corrupted values must never crash the app.
+    function readStoredJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    }
+    // Safe localStorage string read (getItem can throw in restricted storage).
+    function readStoredString(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    // Safe localStorage writes: setItem/removeItem can throw (privacy mode,
+    // restricted storage) — a failed save must never crash the app or stop
+    // the UI from updating.
+    function writeStoredJSON(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+    }
+    function writeStoredString(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+    }
+    function removeStored(key) {
+      try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+    }
+    // Stored tiers must be an array of known tier names; anything else
+    // (object, number, null, string, unknown names) is treated as no tiers.
+    function readStoredTiers() {
+      const raw = readStoredJSON("pyeasy_tiers", []);
+      if (!Array.isArray(raw)) return [];
+      const known = ["pro", "pack1", "pack2", "pack3"];
+      return raw.filter((t) => typeof t === "string" && known.includes(t));
+    }
+    // Enforce cumulative tiers: owning pack2 implies pro + pack1, etc.
+    // (Guards against a stored value with only a higher tier, which would
+    // make the upgrade button offer the wrong next pack.)
+    function makeCumulative(tiers) {
+      const order = ["pro", "pack1", "pack2", "pack3"];
+      const set = new Set(tiers);
+      let include = false;
+      for (let i = order.length - 1; i >= 0; i--) {
+        if (set.has(order[i])) include = true;
+        if (include) set.add(order[i]);
+      }
+      return set;
+    }
+    let pyodide = null;
+    let currentIndex = 0;
+    // Tiers included with THIS file (set by the pack build; empty = base/free version).
+    // e.g. Pack 1 file sets ["pro", "pack1"], Pack 3 sets ["pro", "pack1", "pack2", "pack3"].
+    const INCLUDED_TIERS = [];
+    // Unlocked paid tiers. INCLUDED_TIERS (pack files) are used in memory
+    // ONLY — they are never written to localStorage, so a pack file's
+    // entitlements cannot leak into the free base file when both are opened
+    // in the same browser. Only tiers unlocked by a key (or the legacy flag)
+    // are persisted.
+    let unlockedTiers = makeCumulative([...INCLUDED_TIERS, ...readStoredTiers()]);
+    // Legacy single-flag "pyeasy_pro" migrates only on a strict boolean
+    // true (a stored string "false", object, or array must NOT unlock Pro).
+    if (readStoredJSON("pyeasy_pro", false) === true && !unlockedTiers.has("pro")) {
+      unlockedTiers.add("pro");
+      writeStoredJSON("pyeasy_tiers", [...unlockedTiers]);
+    }
+    // Completion: only keep IDs that are an array of strings and still exist
+    // as lessons (guards against corrupted storage and stale XP).
+    const rawCompleted = readStoredJSON("pyeasy_completed", []);
+    let completed = Array.isArray(rawCompleted)
+      ? rawCompleted.filter((id) => typeof id === "string" && LESSONS.some((l) => l.id === id))
+      : [];
+    function isTierUnlocked(tier) {
+      return tier === "free" || unlockedTiers.has(tier);
+    }
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const xpDisplay = document.getElementById("xpDisplay");
+    const openUpgradeBtn = document.getElementById("openUpgradeBtn");
+    const paywallUpgradeBtn = document.getElementById("paywallUpgradeBtn");
+    const lessonList = document.getElementById("lessonList");
+    const lessonTitle = document.getElementById("lessonTitle");
+    const lessonConcept = document.getElementById("lessonConcept");
+    const lessonTask = document.getElementById("lessonTask");
+    const lessonHint = document.getElementById("lessonHint");
+    const codeEditor = document.getElementById("codeEditor");
+    const consoleOutput = document.getElementById("consoleOutput");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const runBtn = document.getElementById("runBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const nextLessonBtn = document.getElementById("nextLessonBtn");
+    const jumpNextBtn = document.getElementById("jumpNextBtn");
+    const paywallCard = document.getElementById("paywallCard");
+    const editorWrapper = document.getElementById("editorWrapper");
+    const codeToolbar = document.querySelector(".code-toolbar");
+    const lessonsBtn = document.getElementById("lessonsBtn");
+    const paywallBackBtn = document.getElementById("paywallBackBtn");
+
+    const licenseModal = document.getElementById("licenseModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const licenseInput = document.getElementById("licenseInput");
+    const licenseMsg = document.getElementById("licenseMsg");
+    const activateKeyBtn = document.getElementById("activateKeyBtn");
+    document.getElementById("buyLink").href = CHECKOUT_URL;
+
+    async function initPython() {
+      try {
+        pyodide = await loadPyodide();
+        statusDot.classList.add("ready");
+        statusText.textContent = "Python Ready";
+        runBtn.disabled = false;
+      } catch (err) {
+        statusText.textContent = "Engine Error";
+        consoleOutput.textContent = "Could not load Pyodide: " + err.message;
+      }
+    }
+
+    function translateFriendlyError(rawError) {
+      if (rawError.includes("SyntaxError")) {
+        return "Friendly Tip: Python spotted a punctuation typo—check for missing quotes \" \", parentheses ( ), or colons : at the end of an if/for/def/class line.";
+      }
+      if (rawError.includes("IndentationError")) {
+        return "Friendly Tip: Python uses spaces to group code. Make sure lines after 'if', 'for', 'def', or 'class' are indented evenly (4 spaces).";
+      }
+      if (rawError.includes("NameError")) {
+        return "Friendly Tip: Python doesn't recognize one of the names you typed. Check spelling/capitalization, or wrap plain text in quotes.";
+      }
+      if (rawError.includes("TypeError")) {
+        return "Friendly Tip: You tried combining incompatible types (such as adding text directly to a number—try int() or str()).";
+      }
+      return "Friendly Tip: Check the last line of the error message below—it usually points right to what needs fixing!";
+    }
+
+    function updateHeaderStats() {
+      const xp = completed.length * 100;
+      xpDisplay.textContent = `${xp} XP • ${completed.length}/${LESSONS.length} Done`;
+      if (unlockedTiers.has("pack3")) {
+        openUpgradeBtn.textContent = "★ All Packs Unlocked";
+        openUpgradeBtn.className = "btn-secondary";
+      } else if (unlockedTiers.has("pack2")) {
+        openUpgradeBtn.textContent = "Upgrade · Pack 3";
+        openUpgradeBtn.className = "btn-pro";
+      } else if (unlockedTiers.has("pack1")) {
+        openUpgradeBtn.textContent = "Upgrade · Pack 2";
+        openUpgradeBtn.className = "btn-pro";
+      } else if (unlockedTiers.has("pro")) {
+        openUpgradeBtn.textContent = "Upgrade · Pack 1";
+        openUpgradeBtn.className = "btn-pro";
+      } else {
+        openUpgradeBtn.textContent = "Unlock Pro ($9.99)";
+        openUpgradeBtn.className = "btn-pro";
+      }
+    }
+
+    function renderSidebar() {
+      lessonList.innerHTML = "";
+      LESSONS.forEach((lesson, idx) => {
+        const isDone = completed.includes(lesson.id);
+        const btn = document.createElement("button");
+        btn.className = "lesson-item" + (idx === currentIndex ? " active" : "");
+        btn.innerHTML = `
+          <div class="lesson-meta">
+            <span class="lesson-name">
+              ${isDone ? "✅ " : ""}${lesson.title}
+              ${lesson.badge ? `<span class="tag-new">${lesson.badge}</span>` : ''}
+            </span>
+            <span class="lesson-sub">${lesson.subtitle}</span>
+          </div>
+          <span class="${lesson.tier === "free" ? "tag-free" : lesson.tier === "pro" ? "tag-pro" : "tag-" + lesson.tier}">
+            ${lesson.tier === "free" ? "FREE" : (isTierUnlocked(lesson.tier) ? lesson.tier.toUpperCase() : "LOCKED")}
+          </span>
+        `;
+        btn.onclick = () => selectLesson(idx);
+        lessonList.appendChild(btn);
+      });
+    }
+
+    // Embed scrolling: the app lives in a scrolling="no" iframe on
+    // itch.io, so the user cannot scroll the lesson list to the editor by
+    // hand. After a lesson is picked, bring the editor (or the paywall,
+    // for a locked lesson) into view programmatically — otherwise the Run
+    // button sits ~2000px below the fold and looks dead. Only scrolls
+    // when the target is not already fully visible, so wide desktop
+    // layouts that fit do not jump. The initial load passes scroll=false
+    // so the lesson list stays the first thing the user sees.
+    function scrollTargetIntoView(el) {
+      const r = el.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function scrollToLessons() {
+      document.getElementById("lessonList").scrollIntoView({ behavior: "auto", block: "start" });
+    }
+
+    // Phone jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead.
+    // (Same pattern as ClearBill / PayoffPath, Dec 5.) The bar is sticky at the top of the
+    // page, so these controls stay visible even when the user is scrolled down at the
+    // output console after finishing a lesson.
+    function jumpToLessons() {
+      scrollToLessons();
+    }
+    function jumpToEditor() {
+      scrollTargetIntoView(codeToolbar);
+    }
+    function goNextLesson() {
+      if (currentIndex < LESSONS.length - 1) selectLesson(currentIndex + 1);
+    }
+
+    function selectLesson(idx, scroll = true) {
+      currentIndex = idx;
+      const lesson = LESSONS[idx];
+      const locked = !isTierUnlocked(lesson.tier);
+
+      lessonTitle.textContent = lesson.title;
+      lessonConcept.innerHTML = lesson.concept;
+      lessonTask.innerHTML = lesson.task;
+      lessonHint.textContent = "💡 " + lesson.hint;
+      lessonHint.style.display = "none";
+      feedbackBanner.className = "feedback-banner";
+      feedbackBanner.style.display = "none";
+      nextLessonBtn.style.display = "none";
+      jumpNextBtn.style.display = "none";
+
+      if (locked) {
+        const paywallCopy = {
+          pro: { tag: "PRO COURSE LESSON", title: "Unlock Pro — Lessons 4–12", text: "Lessons 1–3 are completely free. Upgrade to Pro to unlock lessons 4–12: f-strings, loops, lists, dicts, functions, string tools, and 3 mini-projects.", btn: "Get Pro License Key ($9.99)" },
+          pack1: { tag: "UPGRADE PACK 1", title: "Upgrade Pack 1 — Lessons 13–17", text: "Real-World Tools: string slicing, list comprehensions, math & rounding, try/except, and file read/write. Sold separately, for a fee.", btn: "Get Pack 1 Key" },
+          pack2: { tag: "UPGRADE PACK 2", title: "Upgrade Pack 2 — Lessons 18–22", text: "Level-Up Logic & OOP Basics: tuples & sets, nested loops, lambda, bug hunting, and intro to classes. Sold separately, for a fee.", btn: "Get Pack 2 Key" },
+          pack3: { tag: "UPGRADE PACK 3", title: "Upgrade Pack 3 — Lessons 23–27", text: "Capstone Mini-Projects: number guessing, expense tracker, rock-paper-scissors, contact book, and word scramble. Sold separately, for a fee.", btn: "Get Pack 3 Key" }
+        };
+        const copy = paywallCopy[lesson.tier] || paywallCopy.pro;
+        const paywallTag = document.getElementById("paywallTag");
+        paywallTag.textContent = copy.tag;
+        paywallTag.className = lesson.tier === "pro" ? "tag-pro" : "tag-" + lesson.tier;
+        document.getElementById("paywallTitle").textContent = copy.title;
+        document.getElementById("paywallText").textContent = copy.text;
+        paywallUpgradeBtn.textContent = copy.btn;
+        paywallCard.style.display = "flex";
+        editorWrapper.style.display = "none";
+        consoleOutput.textContent = "Unlock Pro Mode to run this lesson.";
+      } else {
+        paywallCard.style.display = "none";
+        editorWrapper.style.display = "flex";
+        const savedCode = readStoredString("pyeasy_code_" + lesson.id);
+        codeEditor.value = savedCode !== null ? savedCode : lesson.starterCode;
+        consoleOutput.style.color = "#a7f3d0";
+        consoleOutput.textContent = "Ready! Click 'Run Python' to test your code.";
+      }
+
+      // Bring the editor (or paywall) into view — see note above.
+      if (scroll) {
+        if (locked) {
+          scrollTargetIntoView(paywallCard);
+        } else {
+          scrollTargetIntoView(codeToolbar);
+        }
+      }
+
+      renderSidebar();
+    }
+
+    // Strip comments and string literals before testing for input()
+    // calls, so code that merely MENTIONS input() in a comment or a string
+    // is not blocked. A real input() call is still caught by the guard.
+    function stripCommentsAndStrings(code) {
+      let out = "";
+      let i = 0;
+      const n = code.length;
+      while (i < n) {
+        const ch = code[i];
+        if (ch === "#") {
+          while (i < n && code[i] !== "\n") i++;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          const quote = ch;
+          const triple = code.slice(i, i + 3) === quote + quote + quote;
+          if (triple) {
+            i += 3;
+            while (i < n && code.slice(i, i + 3) !== quote + quote + quote) {
+              if (code[i] === "\\") i++;
+              i++;
+            }
+            i += 3;
+          } else {
+            i++;
+            while (i < n && code[i] !== "\n" && code[i] !== quote) {
+              if (code[i] === "\\") i++;
+              i++;
+            }
+            if (i < n && code[i] === quote) i++;
+          }
+          out += " ";
+          continue;
+        }
+        out += ch;
+        i++;
+      }
+      return out;
+    }
+
+    async function runUserCode() {
+      if (!pyodide) return;
+      const lesson = LESSONS[currentIndex];
+      // Tier guard: a locked lesson must never run or complete. The editor
+      // is hidden for locked lessons, but the function itself must refuse —
+      // otherwise anyone can run a locked lesson from the console.
+      if (!isTierUnlocked(lesson.tier)) {
+        selectLesson(currentIndex); // re-show the paywall
+        return;
+      }
+      const code = codeEditor.value;
+      writeStoredString("pyeasy_code_" + lesson.id, code);
+
+      // input() is not supported in the playground (no keyboard input in the
+      // browser sandbox) — catch it early with a clear message instead of
+      // letting Pyodide hang waiting for input that can never arrive.
+      const codeForInputCheck = stripCommentsAndStrings(code);
+      if (/^\s*input\s*\(/m.test(codeForInputCheck) || /[^A-Za-z0-9_]input\s*\(/.test(codeForInputCheck)) {
+        consoleOutput.style.color = "#fda4af";
+        consoleOutput.textContent = "input() is not supported in the PyEasy playground. Use a fixed value instead (e.g. name = \"Maya\").";
+        feedbackBanner.className = "feedback-banner feedback-error";
+        feedbackBanner.style.display = "block";
+        feedbackBanner.innerHTML = `<strong>Oops!</strong><br>Friendly Tip: PyEasy runs your code with no keyboard input — set the value in the code itself.`;
+        return;
+      }
+
+      try {
+        pyodide.runPython(`
+import sys, io
+sys.stdout = io.StringIO()
+sys.stderr = sys.stdout
+        `);
+        // Lesson isolation: run each lesson in a FRESH globals
+        // namespace so variables/functions from an earlier lesson cannot
+        // leak into the next one (e.g. L19's total = 21 passing L20). The
+        // virtual filesystem is separate from globals, so file lessons
+        // (L17 notes.txt) still work.
+        const runGlobals = pyodide.runPython("dict()");
+        try {
+          await pyodide.runPythonAsync(code, { globals: runGlobals });
+        } finally {
+          runGlobals.destroy();
+        }
+        const output = pyodide.runPython("sys.stdout.getvalue()");
+        consoleOutput.style.color = "#a7f3d0";
+        consoleOutput.textContent = output || "(Program ran with no printed output)";
+
+        if (lesson.check(output) && (!lesson.codeCheck || lesson.codeCheck(code))) {
+          if (!completed.includes(lesson.id)) {
+            completed.push(lesson.id);
+            writeStoredJSON("pyeasy_completed", completed);
+          }
+          updateHeaderStats();
+          renderSidebar();
+          feedbackBanner.className = "feedback-banner feedback-success";
+          feedbackBanner.style.display = "block";
+          feedbackBanner.innerHTML = `<strong>🎉 Nailed it! (+100 XP)</strong> Your output matches the lesson goal.`;
+          if (currentIndex < LESSONS.length - 1) {
+            nextLessonBtn.style.display = "inline-block";
+            jumpNextBtn.style.display = "inline-block";
+          }
+        } else if (lesson.check(output) && lesson.codeCheck && !lesson.codeCheck(code)) {
+          // Output looks right but the code didn't do the lesson's change
+          // (e.g. L11: printed 10 characters without using range(10)).
+          feedbackBanner.className = "feedback-banner feedback-info";
+          feedbackBanner.style.display = "block";
+          feedbackBanner.innerHTML = `<strong>Almost!</strong> Your output matches, but the code needs the lesson's change — click <em>Show Hint</em> if you want a nudge.`;
+        } else {
+          feedbackBanner.className = "feedback-banner feedback-info";
+          feedbackBanner.style.display = "block";
+          feedbackBanner.innerHTML = `<strong>Code ran cleanly!</strong> Compare your output above with the lesson goal, or click <em>Show Hint</em> if you want a nudge.`;
+        }
+      } catch (err) {
+        const raw = err.message || String(err);
+        // Show whatever the program printed before it crashed AND the real
+        // error message. Showing only the partial output hides why it
+        // crashed; showing only the error hides how far it got.
+        // (stderr is redirected to stdout, so the Python traceback is
+        // already inside `partial` in the normal case — appending `raw`
+        // then would just repeat the bare "PythonError" label. Only
+        // append raw when the traceback did NOT make it into partial.)
+        let partial = "";
+        try { partial = pyodide.runPython("sys.stdout.getvalue()"); } catch (e) { partial = ""; }
+        consoleOutput.style.color = "#fda4af";
+        const hasTraceback = partial.includes("Traceback") || /Error:/.test(partial);
+        consoleOutput.textContent = partial ? (hasTraceback ? partial : partial + "\n---\n" + raw) : raw;
+        feedbackBanner.className = "feedback-banner feedback-error";
+        feedbackBanner.style.display = "block";
+        feedbackBanner.innerHTML = `<strong>Oops! Python hit a snag.</strong><br>${translateFriendlyError(raw)}`;
+      }
+    }
+
+    function openModal() {
+      licenseMsg.style.display = "none";
+      licenseModal.style.display = "flex";
+    }
+
+    function verifyLicenseKey() {
+      const entered = licenseInput.value.trim().toUpperCase();
+      const tiers = tiersForKey(entered);
+      if (tiers) {
+        tiers.forEach((t) => unlockedTiers.add(t));
+        writeStoredJSON("pyeasy_tiers", [...unlockedTiers]);
+        licenseModal.style.display = "none";
+        updateHeaderStats();
+        selectLesson(currentIndex);
+      } else {
+        licenseMsg.textContent = "Invalid key. Check your receipt email for the key from your purchase.";
+        licenseMsg.style.display = "block";
+      }
+    }
+
+    codeEditor.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = codeEditor.selectionStart;
+        const end = codeEditor.selectionEnd;
+        const value = codeEditor.value;
+        // If text is selected across lines, indent each selected line
+        // (standard IDE behavior) instead of deleting the selection.
+        if (start !== end && value.slice(start, end).includes("\n")) {
+          const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+          // If the selection ends exactly at the start of a line (column 0),
+          // that line is NOT selected — look up the newline before `end`
+          // instead, so the unselected line is not indented.
+          const lineEnd = (end > 0 && value[end - 1] === "\n")
+            ? value.indexOf("\n", end - 1)
+            : value.indexOf("\n", end);
+          const blockEnd = lineEnd === -1 ? value.length : lineEnd;
+          const block = value.slice(lineStart, blockEnd);
+          const indented = block.split("\n").map((line) => "    " + line).join("\n");
+          codeEditor.value = value.slice(0, lineStart) + indented + value.slice(blockEnd);
+          codeEditor.selectionStart = lineStart;
+          codeEditor.selectionEnd = lineStart + indented.length;
+        } else {
+          codeEditor.value = value.substring(0, start) + "    " + value.substring(end);
+          codeEditor.selectionStart = codeEditor.selectionEnd = start + 4;
+        }
+      }
+    });
+
+    const downloadBtn = document.getElementById("downloadBtn");
+    downloadBtn.onclick = () => {
+      // Tier guard: a locked lesson's code must not be downloadable either.
+      if (!isTierUnlocked(LESSONS[currentIndex].tier)) {
+        selectLesson(currentIndex); // re-show the paywall
+        return;
+      }
+      const blob = new Blob([codeEditor.value], { type: "text/x-python" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lesson-" + LESSONS[currentIndex].id + ".py";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      // Delay the revoke so WebKit/Safari finishes reading the Blob first.
+      setTimeout(() => URL.revokeObjectURL(url), 100);
+    };
+
+    runBtn.onclick = runUserCode;
+    lessonsBtn.onclick = scrollToLessons;
+    paywallBackBtn.onclick = scrollToLessons;
+    hintBtn.onclick = () => {
+      // Tier guard: a locked lesson's hint must not be revealable either.
+      if (!isTierUnlocked(LESSONS[currentIndex].tier)) {
+        selectLesson(currentIndex); // re-show the paywall
+        return;
+      }
+      lessonHint.style.display = lessonHint.style.display === "none" ? "block" : "none";
+    };
+    resetBtn.onclick = () => {
+      const lesson = LESSONS[currentIndex];
+      codeEditor.value = lesson.starterCode;
+      removeStored("pyeasy_code_" + lesson.id);
+      feedbackBanner.style.display = "none";
+    };
+    nextLessonBtn.onclick = goNextLesson;
+
+    openUpgradeBtn.onclick = openModal;
+    paywallUpgradeBtn.onclick = openModal;
+    closeModalBtn.onclick = () => { licenseModal.style.display = "none"; };
+    activateKeyBtn.onclick = verifyLicenseKey;
+    licenseInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verifyLicenseKey();
+      }
+    });
+
+    updateHeaderStats();
+    selectLesson(0, false);
+    initPython();
+  </script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
