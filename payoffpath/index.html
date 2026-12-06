@@ -623,7 +623,11 @@
   }
 
   function resetDemo() {
-    loadSample();
+    // Clear everything so the demo can be tried again from scratch
+    // (Dario, Dec 5: Reset Demo should empty the demo, not restore samples).
+    state = { debts: [], goals: [], extra: 100, strategy: 'snowball' };
+    save();
+    renderAll();
     document.getElementById('extraSlider').value = state.extra;
     document.getElementById('extraDisplay').textContent = state.extra;
   }
