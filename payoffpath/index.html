@@ -322,10 +322,11 @@
 
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: rgba(18, 20, 26, 0.55);
       display: none;
-      place-items: center;
+      align-items: center;
+      justify-items: center;
       padding: 16px;
       z-index: 50;
     }
@@ -531,11 +532,7 @@
       <li>✅ <strong>100% Private & Offline</strong> — pay once, own forever</li>
     </ul>
 
-    <a id="buyLink" href="#" target="_blank" rel="noopener" style="text-decoration:none;">
-      <button id="buyProBtn" class="btn-accent" style="width:100%; padding:12px; font-size:1rem;">
-        Get PayoffPath Pro on itch.io
-      </button>
-    </a>
+    <a id="buyLink" href="#" target="_blank" rel="noopener" class="btn-accent" onclick="return openStoreLink(event, 'https://zentroforge.itch.io/payoffpath')" style="text-decoration:none;display:block;text-align:center;cursor:pointer;border-radius:8px;font-weight:600;padding:12px;font-size:1rem;">Get PayoffPath Pro on itch.io</a>
 
     <div style="text-align:right; margin-top:14px;">
       <button class="btn-outline" onclick="closeUpgradeModal()">Continue Free Demo</button>
@@ -936,6 +933,18 @@
 
   function closeUpgradeModal() {
     document.getElementById('upgradeModal').classList.remove('open');
+  }
+
+  // Open the store link in the system browser. In the Microsoft Store app
+  // (EdgeHTML/WWAHost), a plain target=_blank anchor may not open, so use
+  // Windows.System.Launcher when available; otherwise fall through.
+  function openStoreLink(event, url) {
+    if (window.Windows && window.Windows.System && window.Windows.System.Launcher && window.Windows.Foundation && window.Windows.Foundation.Uri) {
+      window.Windows.System.Launcher.launchUriAsync(new window.Windows.Foundation.Uri(url));
+      if (event) event.preventDefault();
+      return false;
+    }
+    return true;
   }
 
   function updateProUI() {
