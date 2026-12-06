@@ -443,7 +443,7 @@
 
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: rgba(2, 6, 23, 0.78);
       display: none;
       align-items: center;
@@ -580,9 +580,7 @@
       <input type="text" id="licenseInput" placeholder="Enter your license key" />
       <div id="licenseMsg" style="font-size:0.84rem;color:var(--warning);display:none;"></div>
       <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
-        <a id="buyLink" href="https://zentroforge.itch.io/pyeasy" target="_blank" rel="noopener" style="text-decoration:none;">
-          <button type="button" class="btn-secondary">Buy on itch.io</button>
-        </a>
+        <a id="buyLink" href="https://zentroforge.itch.io/pyeasy" target="_blank" rel="noopener" class="btn-secondary" onclick="return openStoreLink(event, 'https://zentroforge.itch.io/pyeasy')" style="text-decoration:none;display:inline-block;cursor:pointer;border-radius:8px;font-weight:600;font-size:0.88rem;padding:8px 14px;">Buy on itch.io</a>
         <button type="button" class="btn-pro" id="activateKeyBtn">Activate Key</button>
       </div>
     </div>
@@ -1336,6 +1334,18 @@ sys.stderr = sys.stdout
     function openModal() {
       licenseMsg.style.display = "none";
       licenseModal.style.display = "flex";
+    }
+
+    // Open the store link in the system browser. In the Microsoft Store app
+    // (EdgeHTML/WWAHost), a plain target=_blank anchor may not open, so use
+    // Windows.System.Launcher when available; otherwise fall through.
+    function openStoreLink(event, url) {
+      if (window.Windows && Windows.System && Windows.System.Launcher && Windows.Foundation && Windows.Foundation.Uri) {
+        Windows.System.Launcher.launchUriAsync(new Windows.Foundation.Uri(url));
+        if (event) event.preventDefault();
+        return false;
+      }
+      return true;
     }
 
     function verifyLicenseKey() {
