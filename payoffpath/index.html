@@ -731,7 +731,7 @@
 
   function simulatePayoff(debtsInput, extraMonthly, strategy) {
     if (debtsInput.length === 0) return { months: 0, totalInterest: 0, schedule: [], payoffMonths: {}, paidOff: true, remainingBalance: 0 };
-    let items = debtsInput.map(d => ({ ...d, rem: d.balance }));
+    let items = debtsInput.map(function(d) { return Object.assign({}, d, { rem: d.balance }); });
     items.sort((a, b) => strategy === 'avalanche' ? b.apr - a.apr : a.balance - b.balance);
 
     let months = 0;
