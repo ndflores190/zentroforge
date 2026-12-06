@@ -334,7 +334,7 @@
     /* Modal */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0; right: 0; bottom: 0; left: 0;
       background: rgba(18, 20, 26, 0.55);
       display: none;
       place-items: center;
@@ -556,10 +556,8 @@
       <li>✅ <strong>100% Private & Offline</strong> — pay once, own forever</li>
     </ul>
 
-    <a id="itchioCheckoutLink" href="https://zentroforge.itch.io/clearbill" target="_blank" rel="noopener" style="text-decoration:none;">
-      <button class="btn-accent" style="width:100%; padding: 12px; font-size: 1rem;">
-        Get ClearBill Pro on itch.io — $9.99
-      </button>
+    <a id="itchioCheckoutLink" class="btn-accent" href="https://zentroforge.itch.io/clearbill" target="_blank" rel="noopener" onclick="return openStoreLink(event, 'https://zentroforge.itch.io/clearbill')" style="display:block; text-align:center; text-decoration:none; cursor:pointer; font-family:inherit; border-radius:8px; border:1px solid transparent; width:100%; padding:12px; font-size:1rem; box-sizing:border-box;">
+      Get ClearBill Pro on itch.io — $9.99
     </a>
 
     <div style="text-align:right; margin-top:14px;">
@@ -746,6 +744,19 @@
 
   function closeUpgradeModal() {
     document.getElementById('upgradeModal').classList.remove('open');
+  }
+
+  // In the Microsoft Store app (old Edge engine), a plain _blank link can be
+  // swallowed, so use the Windows launcher when it is available.
+  function openStoreLink(event, url) {
+    try {
+      if (window.Windows && Windows.System && Windows.System.Launcher) {
+        Windows.System.Launcher.launchUriAsync(new Windows.Foundation.Uri(url));
+        if (event) event.preventDefault();
+        return false;
+      }
+    } catch (e) { /* fall through to the normal link */ }
+    return true;
   }
 
   function updateProUI() {
