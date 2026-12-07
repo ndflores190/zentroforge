@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Budget Planner — Zentroforge</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312141A'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%2322D3EE' stroke-width='4'/%3E%3Cpath d='M18 20h28L20 44h26' fill='none' stroke='%2322D3EE' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #12141A;
+    color: #F2F4F7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.5;
+  }
+
+  body {
+    background-color: #12141A;
+    color: #F2F4F7;
+    min-height: 100vh;
+    padding-bottom: 84px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+
+  /* Header & Zentroforge Branding */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #181B23;
+    border: 1px solid #262B36;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background-color: #12141A;
+    border: 2px solid #22D3EE;
+    color: #22D3EE;
+    font-weight: 800;
+    font-size: 18px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .brand-title h1 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #F2F4F7;
+    letter-spacing: -0.2px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: #9CA3AF;
+  }
+
+  .brand-sub span {
+    color: #22D3EE;
+    font-weight: 600;
+  }
+
+  .tier-controls {
+    display: flex;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  @media (min-width: 600px) {
+    .tier-controls {
+      margin-top: 0;
+    }
+  }
+
+  .tier-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-right: 10px;
+  }
+
+  .tier-free {
+    background-color: #262B36;
+    color: #D1D5DB;
+    border: 1px solid #374151;
+  }
+
+  .tier-pro {
+    background-color: rgba(34, 211, 238, 0.14);
+    color: #22D3EE;
+    border: 1px solid #22D3EE;
+  }
+
+  /* Month Selector Bar */
+  .month-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #181B23;
+    border: 1px solid #262B36;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .month-nav label {
+    font-size: 13px;
+    color: #9CA3AF;
+    font-weight: 600;
+    margin-right: 10px;
+  }
+
+  select, input[type="text"], input[type="number"], input[type="month"] {
+    background-color: #12141A;
+    color: #F2F4F7;
+    border: 1px solid #323846;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  select:focus, input:focus {
+    border-color: #22D3EE;
+  }
+
+  .month-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  @media (min-width: 640px) {
+    .month-actions {
+      margin-top: 0;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn:hover {
+    opacity: 0.92;
+  }
+
+  .btn-primary {
+    background-color: #22D3EE;
+    color: #0B1116;
+  }
+
+  .btn-secondary {
+    background-color: #262B36;
+    color: #F2F4F7;
+    border: 1px solid #374151;
+  }
+
+  .btn-danger {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .ml-8 {
+    margin-left: 8px;
+  }
+
+  .mt-10 {
+    margin-top: 10px;
+  }
+
+  /* Summary KPI Grid */
+  .summary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -8px 18px -8px;
+  }
+
+  .kpi-card {
+    flex: 1 1 200px;
+    background-color: #181B23;
+    border: 1px solid #262B36;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 0 8px 12px 8px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #9CA3AF;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .kpi-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #F2F4F7;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: #9CA3AF;
+    margin-top: 4px;
+  }
+
+  .text-cyan { color: #22D3EE; }
+  .text-green { color: #34D399; }
+  .text-amber { color: #FBBF24; }
+  .text-red { color: #F87171; }
+
+  /* Sections */
+  .card {
+    background-color: #181B23;
+    border: 1px solid #262B36;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #262B36;
+    padding-bottom: 10px;
+  }
+
+  .card-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #F2F4F7;
+  }
+
+  .card-header span {
+    font-size: 12px;
+    color: #9CA3AF;
+  }
+
+  /* Envelope Buckets */
+  .bucket-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -8px;
+  }
+
+  .bucket-card {
+    flex: 1 1 275px;
+    background-color: #12141A;
+    border: 1px solid #2A303D;
+    border-radius: 10px;
+    padding: 14px;
+    margin: 0 8px 14px 8px;
+  }
+
+  .bucket-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .bucket-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #F2F4F7;
+  }
+
+  .bucket-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background-color: #1E232E;
+    color: #22D3EE;
+    font-weight: 600;
+  }
+
+  .bucket-metrics {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: #D1D5DB;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background-color: #232834;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background-color: #22D3EE;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .progress-warn { background-color: #FBBF24; }
+  .progress-over { background-color: #F87171; }
+
+  .bucket-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .budget-inline {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: #9CA3AF;
+  }
+
+  .budget-inline input {
+    width: 86px;
+    padding: 5px 8px;
+    font-size: 13px;
+    margin-left: 6px;
+  }
+
+  /* Forms */
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -6px;
+  }
+
+  .form-group {
+    flex: 1 1 160px;
+    margin: 0 6px 12px 6px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group label {
+    font-size: 12px;
+    color: #9CA3AF;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+
+  .form-actions {
+    display: flex;
+    align-items: flex-end;
+    margin: 0 6px 12px 6px;
+  }
+
+  /* Ledger Tables / Lists */
+  .entry-list {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .entry-list th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #9CA3AF;
+    padding: 8px 10px;
+    border-bottom: 1px solid #262B36;
+  }
+
+  .entry-list td {
+    padding: 10px;
+    font-size: 14px;
+    border-bottom: 1px solid #1F242E;
+    vertical-align: middle;
+  }
+
+  .entry-list tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cat-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #232834;
+    color: #22D3EE;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 20px;
+    color: #9CA3AF;
+    font-size: 13px;
+  }
+
+  /* Sticky Jump Bar */
+  .jump-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: #181B23;
+    border-top: 1px solid #2B313E;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    z-index: 900;
+  }
+
+  .jump-bar a {
+    color: #D1D5DB;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin: 2px 4px;
+    background-color: #12141A;
+    border: 1px solid #2A303D;
+  }
+
+  .jump-bar a:hover {
+    border-color: #22D3EE;
+    color: #22D3EE;
+  }
+
+  /* Paywall Modal (EdgeHTML-safe positioning without inset) */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(8, 10, 14, 0.85);
+    z-index: 1000;
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-box {
+    background-color: #181B23;
+    border: 1px solid #22D3EE;
+    border-radius: 14px;
+    max-width: 440px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-box h3 {
+    font-size: 20px;
+    color: #F2F4F7;
+    margin-bottom: 8px;
+  }
+
+  .modal-box p {
+    font-size: 14px;
+    color: #D1D5DB;
+    margin-bottom: 14px;
+  }
+
+  .pro-perks {
+    list-style: none;
+    margin-bottom: 18px;
+    background-color: #12141A;
+    border: 1px solid #262B36;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .pro-perks li {
+    font-size: 13px;
+    color: #F2F4F7;
+    padding: 5px 0;
+  }
+
+  .pro-perks li strong {
+    color: #22D3EE;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  /* Toast Banner */
+  .toast {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background-color: #181B23;
+    border: 1px solid #22D3EE;
+    color: #F2F4F7;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 1100;
+    display: none;
+  }
+</style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#22D3EE" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div class="container" id="top-anchor">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="logo-badge">Z</div>
+      <div class="brand-title">
+        <h1>Monthly Budget Planner</h1>
+        <div class="brand-sub"><span>ZENTROFORGE</span> &bull; Envelope-Style Cash &amp; Bucket Tracker</div>
+      </div>
+    </div>
+    <div class="tier-controls">
+      <span id="tier-badge" class="tier-pill tier-free">Free Demo (1 Month)</span>
+      <button id="btn-upgrade-header" class="btn btn-primary btn-sm" onclick="openPaywall('Upgrade to Pro to unlock unlimited months and custom categories.')">Unlock Pro &bull; $9.99</button>
+    </div>
+  </header>
+
+  <!-- Month Selector & Actions -->
+  <section class="month-bar" id="sec-month">
+    <div class="month-nav">
+      <label for="month-select">Active Month:</label>
+      <select id="month-select" onchange="onSelectMonth(this.value)"></select>
+    </div>
+    <div class="month-actions">
+      <input type="month" id="new-month-input" aria-label="New month">
+      <button class="btn btn-secondary ml-8" onclick="handleAddMonth()">+ Add Month</button>
+      <button class="btn btn-secondary ml-8" onclick="resetSampleData()">Reset Sample</button>
+    </div>
+  </section>
+
+  <!-- Month Summary KPIs -->
+  <section class="summary-grid" id="sec-summary">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Income</div>
+      <div class="kpi-value text-cyan" id="kpi-income">$0.00</div>
+      <div class="kpi-sub" id="kpi-income-count">0 income entries</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Budgeted</div>
+      <div class="kpi-value" id="kpi-budgeted">$0.00</div>
+      <div class="kpi-sub" id="kpi-unallocated">$0.00 unallocated</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Spent</div>
+      <div class="kpi-value text-amber" id="kpi-spent">$0.00</div>
+      <div class="kpi-sub" id="kpi-spent-count">0 spending entries</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Left at End of Month</div>
+      <div class="kpi-value text-green" id="kpi-left">$0.00</div>
+      <div class="kpi-sub" id="kpi-left-note">Income minus spending</div>
+    </div>
+  </section>
+
+  <!-- Envelope Buckets -->
+  <section class="card" id="sec-buckets">
+    <div class="card-header">
+      <h2>Category Envelopes (Buckets)</h2>
+      <span id="bucket-tier-note">Adjust budgeted amounts inline &bull; Pro unlocks custom categories</span>
+    </div>
+
+    <div class="bucket-grid" id="bucket-grid"></div>
+
+    <!-- Add Custom Category (Pro) -->
+    <div class="mt-10" style="border-top: 1px solid #262B36; padding-top: 14px;">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="custom-cat-name">New Category Name (Pro)</label>
+          <input type="text" id="custom-cat-name" placeholder="e.g., Utilities, Savings, Dining">
+        </div>
+        <div class="form-group">
+          <label for="custom-cat-budget">Monthly Bucket Budget ($)</label>
+          <input type="number" id="custom-cat-budget" min="0" step="0.01" placeholder="250.00">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="handleAddCategory()">+ Add Bucket</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add Spending -->
+  <section class="card" id="sec-add-spend">
+    <div class="card-header">
+      <h2>Log Spending</h2>
+      <span>Deducts directly from your selected category envelope</span>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="spend-category">Category Bucket</label>
+        <select id="spend-category"></select>
+      </div>
+      <div class="form-group">
+        <label for="spend-desc">Description</label>
+        <input type="text" id="spend-desc" placeholder="e.g., Weekly groceries, Gas">
+      </div>
+      <div class="form-group">
+        <label for="spend-amount">Amount ($)</label>
+        <input type="number" id="spend-amount" min="0.01" step="0.01" placeholder="45.50">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="handleAddExpense()">+ Add Spending</button>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto; margin-top: 10px;">
+      <table class="entry-list" id="spend-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="spend-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Add Income -->
+  <section class="card" id="sec-add-income">
+    <div class="card-header">
+      <h2>Log Income</h2>
+      <span>Paycheck, freelance, or other monthly inflow</span>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="income-type">Source Type</label>
+        <select id="income-type">
+          <option value="Paycheck">Paycheck</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="income-desc">Note / Label</label>
+        <input type="text" id="income-desc" placeholder="e.g., Primary Paycheck #1">
+      </div>
+      <div class="form-group">
+        <label for="income-amount">Amount ($)</label>
+        <input type="number" id="income-amount" min="0.01" step="0.01" placeholder="2200.00">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="handleAddIncome()">+ Add Income</button>
+      </div>
+    </div>
+
+    <div style="overflow-x: auto; margin-top: 10px;">
+      <table class="entry-list" id="income-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Note</th>
+            <th>Amount</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="income-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Sticky Bottom Jump Bar -->
+<nav class="jump-bar" aria-label="Section navigation">
+  <a href="#sec-summary" onclick="jumpToSection('sec-summary'); return false;">Summary</a>
+  <a href="#sec-buckets" onclick="jumpToSection('sec-buckets'); return false;">Buckets</a>
+  <a href="#sec-add-spend" onclick="jumpToSection('sec-add-spend'); return false;">+ Spending</a>
+  <a href="#sec-add-income" onclick="jumpToSection('sec-add-income'); return false;">+ Income</a>
+  <a href="#top-anchor" onclick="jumpToTop(); return false;">Top &uarr;</a>
+</nav>
+
+<!-- Pro Paywall Modal -->
+<div id="paywall-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paywall-title">
+  <div class="modal-box">
+    <h3 id="paywall-title">Monthly Budget Planner Pro</h3>
+    <p id="paywall-reason">Free demo includes 1 active month and standard starter buckets.</p>
+    <ul class="pro-perks">
+      <li><strong>Unlimited Months:</strong> Plan ahead and keep full historical monthly budgets.</li>
+      <li><strong>Custom Categories:</strong> Create unlimited custom envelope buckets (Utilities, Savings, Debt, Pets, etc.).</li>
+      <li><strong>100% Local &amp; Private:</strong> Runs offline in your browser with zero subscriptions.</li>
+    </ul>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closePaywall()">Keep Free Demo</button>
+      <a href="https://zentroforge.itch.io/monthly-budget-planner" target="_blank" rel="noopener" class="btn btn-primary ml-8" style="text-decoration: none;">Get Pro ($9.99)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Build Flag: set to false for Free Demo (1 month limit), true for Pro build
+  var IS_PRO = false;
+
+  var STORAGE_KEY = "zentroforge_monthly_budget_v1";
+  var DEFAULT_CATEGORIES = ["Rent", "Groceries", "Transport", "Fun"];
+
+  var appState = {
+    activeMonth: "",
+    months: {}
+  };
+
+  function getCurrentMonthKey() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1);
+    if (m.length < 2) {
+      m = "0" + m;
+    }
+    return y + "-" + m;
+  }
+
+  function formatMonthLabel(ym) {
+    var parts = ym.split("-");
+    if (parts.length !== 2) return ym;
+    var monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    var idx = parseInt(parts[1], 10) - 1;
+    var name = monthNames[idx] || parts[1];
+    return name + " " + parts[0];
+  }
+
+  function formatMoney(num) {
+    var val = Number(num) || 0;
+    var sign = val < 0 ? "-" : "";
+    var abs = Math.abs(val).toFixed(2);
+    return sign + "$" + abs.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function generateId(prefix) {
+    return prefix + "_" + String(Date.now()) + "_" + String(Math.floor(Math.random() * 10000));
+  }
+
+  function createSampleMonthData(monthKey) {
+    return {
+      key: monthKey,
+      buckets: [
+        { id: "b_rent", name: "Rent", budgeted: 1450, isCustom: false },
+        { id: "b_groc", name: "Groceries", budgeted: 550, isCustom: false },
+        { id: "b_tran", name: "Transport", budgeted: 220, isCustom: false },
+        { id: "b_fun", name: "Fun", budgeted: 180, isCustom: false }
+      ],
+      incomes: [
+        { id: "inc_1", type: "Paycheck", desc: "Primary Paycheck #1", amount: 1850 },
+        { id: "inc_2", type: "Paycheck", desc: "Primary Paycheck #2", amount: 1850 }
+      ],
+      expenses: [
+        { id: "exp_1", categoryId: "b_rent", desc: "Monthly Apartment Rent", amount: 1450 },
+        { id: "exp_2", categoryId: "b_groc", desc: "Supermarket Weekly Run", amount: 164.50 },
+        { id: "exp_3", categoryId: "b_tran", desc: "Fuel & Transit Pass", amount: 68.00 },
+        { id: "exp_4", categoryId: "b_fun", desc: "Movie Night & Takeout", amount: 52.25 }
+      ]
+    };
+  }
+
+  function createBlankMonthData(monthKey) {
+    return {
+      key: monthKey,
+      buckets: [
+        { id: generateId("b"), name: "Rent", budgeted: 0, isCustom: false },
+        { id: generateId("b"), name: "Groceries", budgeted: 0, isCustom: false },
+        { id: generateId("b"), name: "Transport", budgeted: 0, isCustom: false },
+        { id: generateId("b"), name: "Fun", budgeted: 0, isCustom: false }
+      ],
+      incomes: [],
+      expenses: []
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      showToast("Storage warning: could not save locally.");
+    }
+  }
+
+  function loadState() {
+    var raw = null;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      raw = null;
+    }
+
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.months && typeof parsed.months === "object") {
+          var keys = Object.keys(parsed.months);
+          if (keys.length > 0) {
+            appState = parsed;
+            if (!appState.activeMonth || !appState.months[appState.activeMonth]) {
+              appState.activeMonth = keys[0];
+            }
+            return;
+          }
+        }
+      } catch (err) {
+        // Fall back to sample data if storage is corrupted
+      }
+    }
+
+    var currentKey = getCurrentMonthKey();
+    appState = {
+      activeMonth: currentKey,
+      months: {}
+    };
+    appState.months[currentKey] = createSampleMonthData(currentKey);
+    saveState();
+  }
+
+  function resetSampleData() {
+    var currentKey = getCurrentMonthKey();
+    appState = {
+      activeMonth: currentKey,
+      months: {}
+    };
+    appState.months[currentKey] = createSampleMonthData(currentKey);
+    saveState();
+    renderAll();
+    showToast("Sample month restored.");
+  }
+
+  function getActiveMonthObj() {
+    return appState.months[appState.activeMonth];
+  }
+
+  function jumpToTop() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function jumpToSection(id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function () {
+      el.style.display = "none";
+    }, 2600);
+  }
+
+  function openPaywall(reasonText) {
+    if (IS_PRO) return;
+    var reasonEl = document.getElementById("paywall-reason");
+    if (reasonText) {
+      reasonEl.textContent = reasonText;
+    }
+    document.getElementById("paywall-modal").classList.add("open");
+  }
+
+  function closePaywall() {
+    document.getElementById("paywall-modal").classList.remove("open");
+  }
+
+  function onSelectMonth(monthKey) {
+    if (appState.months[monthKey]) {
+      appState.activeMonth = monthKey;
+      saveState();
+      renderAll();
+    }
+  }
+
+  function handleAddMonth() {
+    var input = document.getElementById("new-month-input");
+    var val = input.value;
+    if (!val) {
+      showToast("Pick a month first.");
+      return;
+    }
+
+    if (appState.months[val]) {
+      appState.activeMonth = val;
+      saveState();
+      renderAll();
+      showToast("Switched to " + formatMonthLabel(val));
+      return;
+    }
+
+    var existingKeys = Object.keys(appState.months);
+    if (!IS_PRO && existingKeys.length >= 1) {
+      openPaywall("Free demo allows 1 month at a time. Upgrade to Pro ($9.99) for unlimited months.");
+      return;
+    }
+
+    appState.months[val] = createBlankMonthData(val);
+    appState.activeMonth = val;
+    saveState();
+    renderAll();
+    jumpToTop();
+    showToast("Created " + formatMonthLabel(val));
+  }
+
+  function handleUpdateBucketBudget(bucketId, newVal) {
+    var month = getActiveMonthObj();
+    var parsed = parseFloat(newVal);
+    if (isNaN(parsed) || parsed < 0) {
+      parsed = 0;
+    }
+    for (var i = 0; i < month.buckets.length; i++) {
+      if (month.buckets[i].id === bucketId) {
+        month.buckets[i].budgeted = parsed;
+        break;
+      }
+    }
+    saveState();
+    renderAll();
+  }
+
+  function handleAddCategory() {
+    if (!IS_PRO) {
+      openPaywall("Custom category buckets are a Pro feature. Upgrade to Pro ($9.99) to create custom buckets.");
+      return;
+    }
+
+    var nameInput = document.getElementById("custom-cat-name");
+    var budgetInput = document.getElementById("custom-cat-budget");
+    var rawName = nameInput.value.trim();
+    var rawBudget = parseFloat(budgetInput.value);
+
+    if (!rawName) {
+      showToast("Enter a category name.");
+      return;
+    }
+    if (isNaN(rawBudget) || rawBudget < 0) {
+      rawBudget = 0;
+    }
+
+    var month = getActiveMonthObj();
+    for (var i = 0; i < month.buckets.length; i++) {
+      if (month.buckets[i].name.toLowerCase() === rawName.toLowerCase()) {
+        showToast("Category already exists.");
+        return;
+      }
+    }
+
+    month.buckets.push({
+      id: generateId("b"),
+      name: rawName,
+      budgeted: rawBudget,
+      isCustom: true
+    });
+
+    nameInput.value = "";
+    budgetInput.value = "";
+    saveState();
+    renderAll();
+    jumpToTop();
+    showToast("Added bucket: " + rawName);
+  }
+
+  function handleDeleteBucket(bucketId) {
+    var month = getActiveMonthObj();
+    if (month.buckets.length <= 1) {
+      showToast("At least one category bucket is required.");
+      return;
+    }
+
+    var nextBuckets = [];
+    for (var i = 0; i < month.buckets.length; i++) {
+      if (month.buckets[i].id !== bucketId) {
+        nextBuckets.push(month.buckets[i]);
+      }
+    }
+    month.buckets = nextBuckets;
+
+    var nextExpenses = [];
+    for (var j = 0; j < month.expenses.length; j++) {
+      if (month.expenses[j].categoryId !== bucketId) {
+        nextExpenses.push(month.expenses[j]);
+      }
+    }
+    month.expenses = nextExpenses;
+
+    saveState();
+    renderAll();
+    showToast("Bucket removed.");
+  }
+
+  function handleAddExpense() {
+    var catSelect = document.getElementById("spend-category");
+    var descInput = document.getElementById("spend-desc");
+    var amtInput = document.getElementById("spend-amount");
+
+    var categoryId = catSelect.value;
+    var desc = descInput.value.trim() || "Expense";
+    var amount = parseFloat(amtInput.value);
+
+    if (!categoryId) {
+      showToast("Select a category.");
+      return;
+    }
+    if (isNaN(amount) || amount <= 0) {
+      showToast("Enter a valid spending amount.");
+      return;
+    }
+
+    var month = getActiveMonthObj();
+    month.expenses.unshift({
+      id: generateId("exp"),
+      categoryId: categoryId,
+      desc: desc,
+      amount: amount
+    });
+
+    descInput.value = "";
+    amtInput.value = "";
+    saveState();
+    renderAll();
+    jumpToTop();
+    showToast("Spending logged: " + formatMoney(amount));
+  }
+
+  function handleDeleteExpense(expenseId) {
+    var month = getActiveMonthObj();
+    var filtered = [];
+    for (var i = 0; i < month.expenses.length; i++) {
+      if (month.expenses[i].id !== expenseId) {
+        filtered.push(month.expenses[i]);
+      }
+    }
+    month.expenses = filtered;
+    saveState();
+    renderAll();
+    showToast("Spending entry deleted.");
+  }
+
+  function handleAddIncome() {
+    var typeSelect = document.getElementById("income-type");
+    var descInput = document.getElementById("income-desc");
+    var amtInput = document.getElementById("income-amount");
+
+    var type = typeSelect.value;
+    var desc = descInput.value.trim() || type;
+    var amount = parseFloat(amtInput.value);
+
+    if (isNaN(amount) || amount <= 0) {
+      showToast("Enter a valid income amount.");
+      return;
+    }
+
+    var month = getActiveMonthObj();
+    month.incomes.unshift({
+      id: generateId("inc"),
+      type: type,
+      desc: desc,
+      amount: amount
+    });
+
+    descInput.value = "";
+    amtInput.value = "";
+    saveState();
+    renderAll();
+    jumpToTop();
+    showToast("Income logged: " + formatMoney(amount));
+  }
+
+  function handleDeleteIncome(incomeId) {
+    var month = getActiveMonthObj();
+    var filtered = [];
+    for (var i = 0; i < month.incomes.length; i++) {
+      if (month.incomes[i].id !== incomeId) {
+        filtered.push(month.incomes[i]);
+      }
+    }
+    month.incomes = filtered;
+    saveState();
+    renderAll();
+    showToast("Income entry deleted.");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderTierUI() {
+    var badge = document.getElementById("tier-badge");
+    var upgradeBtn = document.getElementById("btn-upgrade-header");
+    var note = document.getElementById("bucket-tier-note");
+
+    if (IS_PRO) {
+      badge.textContent = "Pro Edition";
+      badge.className = "tier-pill tier-pro";
+      upgradeBtn.style.display = "none";
+      note.textContent = "Pro active: unlimited months & custom categories unlocked";
+    } else {
+      badge.textContent = "Free Demo (1 Month)";
+      badge.className = "tier-pill tier-free";
+      upgradeBtn.style.display = "inline-flex";
+      note.textContent = "Adjust budgeted amounts inline • Pro unlocks custom categories";
+    }
+  }
+
+  function renderMonthSelector() {
+    var select = document.getElementById("month-select");
+    var keys = Object.keys(appState.months).sort().reverse();
+    var html = "";
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var selected = k === appState.activeMonth ? " selected" : "";
+      html += "<option value='" + escapeHtml(k) + "'" + selected + ">" + escapeHtml(formatMonthLabel(k)) + "</option>";
+    }
+    select.innerHTML = html;
+
+    var newMonthInput = document.getElementById("new-month-input");
+    if (!newMonthInput.value) {
+      newMonthInput.value = getCurrentMonthKey();
+    }
+  }
+
+  function renderAll() {
+    renderTierUI();
+    renderMonthSelector();
+
+    var month = getActiveMonthObj();
+    var totalIncome = 0;
+    for (var i = 0; i < month.incomes.length; i++) {
+      totalIncome += Number(month.incomes[i].amount) || 0;
+    }
+
+    var spentByBucket = {};
+    var totalSpent = 0;
+    for (var j = 0; j < month.expenses.length; j++) {
+      var exp = month.expenses[j];
+      var amt = Number(exp.amount) || 0;
+      totalSpent += amt;
+      spentByBucket[exp.categoryId] = (spentByBucket[exp.categoryId] || 0) + amt;
+    }
+
+    var totalBudgeted = 0;
+    var bucketMap = {};
+    for (var b = 0; b < month.buckets.length; b++) {
+      var bkt = month.buckets[b];
+      totalBudgeted += Number(bkt.budgeted) || 0;
+      bucketMap[bkt.id] = bkt.name;
+    }
+
+    var leftAtEnd = totalIncome - totalSpent;
+    var unallocated = totalIncome - totalBudgeted;
+
+    // Update KPI cards
+    document.getElementById("kpi-income").textContent = formatMoney(totalIncome);
+    document.getElementById("kpi-income-count").textContent = month.incomes.length + (month.incomes.length === 1 ? " income entry" : " income entries");
+
+    document.getElementById("kpi-budgeted").textContent = formatMoney(totalBudgeted);
+    var unallocEl = document.getElementById("kpi-unallocated");
+    if (unallocated >= 0) {
+      unallocEl.textContent = formatMoney(unallocated) + " unallocated";
+      unallocEl.className = "kpi-sub text-cyan";
+    } else {
+      unallocEl.textContent = formatMoney(Math.abs(unallocated)) + " over income";
+      unallocEl.className = "kpi-sub text-red";
+    }
+
+    document.getElementById("kpi-spent").textContent = formatMoney(totalSpent);
+    document.getElementById("kpi-spent-count").textContent = month.expenses.length + (month.expenses.length === 1 ? " spending entry" : " spending entries");
+
+    var leftEl = document.getElementById("kpi-left");
+    leftEl.textContent = formatMoney(leftAtEnd);
+    leftEl.className = leftAtEnd >= 0 ? "kpi-value text-green" : "kpi-value text-red";
+
+    // Render Envelope Buckets
+    var bucketGrid = document.getElementById("bucket-grid");
+    var bucketHtml = "";
+    var categoryOptionsHtml = "";
+
+    for (var k = 0; k < month.buckets.length; k++) {
+      var bucket = month.buckets[k];
+      var budgeted = Number(bucket.budgeted) || 0;
+      var spent = spentByBucket[bucket.id] || 0;
+      var remaining = budgeted - spent;
+      var pct = budgeted > 0 ? Math.min(100, Math.round((spent / budgeted) * 100)) : (spent > 0 ? 100 : 0);
+
+      var barClass = "progress-fill";
+      if (remaining < 0) {
+        barClass += " progress-over";
+      } else if (pct >= 80) {
+        barClass += " progress-warn";
+      }
+
+      var remClass = remaining >= 0 ? "text-green" : "text-red";
+      var deleteBtnHtml = "";
+      if (bucket.isCustom || IS_PRO) {
+        deleteBtnHtml = "<button class='btn btn-danger' onclick=\"handleDeleteBucket('" + escapeHtml(bucket.id) + "')\">Remove</button>";
+      }
+
+      bucketHtml += "<div class='bucket-card'>";
+      bucketHtml += "  <div class='bucket-top'>";
+      bucketHtml += "    <span class='bucket-name'>" + escapeHtml(bucket.name) + "</span>";
+      bucketHtml += "    <span class='bucket-badge'>" + (bucket.isCustom ? "Custom" : "Envelope") + "</span>";
+      bucketHtml += "  </div>";
+      bucketHtml += "  <div class='bucket-metrics'>";
+      bucketHtml += "    <span>Spent: <strong>" + formatMoney(spent) + "</strong></span>";
+      bucketHtml += "    <span class='" + remClass + "'>Left: <strong>" + formatMoney(remaining) + "</strong></span>";
+      bucketHtml += "  </div>";
+      bucketHtml += "  <div class='progress-track'><div class='" + barClass + "' style='width: " + pct + "%;'></div></div>";
+      bucketHtml += "  <div class='bucket-controls'>";
+      bucketHtml += "    <div class='budget-inline'>Budget: $<input type='number' min='0' step='1' value='" + budgeted + "' onchange=\"handleUpdateBucketBudget('" + escapeHtml(bucket.id) + "', this.value)\"></div>";
+      bucketHtml += deleteBtnHtml;
+      bucketHtml += "  </div>";
+      bucketHtml += "</div>";
+
+      categoryOptionsHtml += "<option value='" + escapeHtml(bucket.id) + "'>" + escapeHtml(bucket.name) + " (" + formatMoney(remaining) + " left)</option>";
+    }
+
+    bucketGrid.innerHTML = bucketHtml;
+    document.getElementById("spend-category").innerHTML = categoryOptionsHtml;
+
+    // Render Spending Table
+    var spendTbody = document.getElementById("spend-tbody");
+    if (month.expenses.length === 0) {
+      spendTbody.innerHTML = "<tr><td colspan='4' class='empty-state'>No spending logged for this month yet.</td></tr>";
+    } else {
+      var spendRows = "";
+      for (var s = 0; s < month.expenses.length; s++) {
+        var item = month.expenses[s];
+        var catName = bucketMap[item.categoryId] || "Uncategorized";
+        spendRows += "<tr>";
+        spendRows += "  <td><span class='cat-tag'>" + escapeHtml(catName) + "</span></td>";
+        spendRows += "  <td>" + escapeHtml(item.desc) + "</td>";
+        spendRows += "  <td><strong>" + formatMoney(item.amount) + "</strong></td>";
+        spendRows += "  <td style='text-align: right;'><button class='btn btn-danger' onclick=\"handleDeleteExpense('" + escapeHtml(item.id) + "')\">Delete</button></td>";
+        spendRows += "</tr>";
+      }
+      spendTbody.innerHTML = spendRows;
+    }
+
+    // Render Income Table
+    var incomeTbody = document.getElementById("income-tbody");
+    if (month.incomes.length === 0) {
+      incomeTbody.innerHTML = "<tr><td colspan='4' class='empty-state'>No income logged for this month yet.</td></tr>";
+    } else {
+      var incRows = "";
+      for (var m = 0; m < month.incomes.length; m++) {
+        var inc = month.incomes[m];
+        incRows += "<tr>";
+        incRows += "  <td><span class='cat-tag'>" + escapeHtml(inc.type) + "</span></td>";
+        incRows += "  <td>" + escapeHtml(inc.desc) + "</td>";
+        incRows += "  <td class='text-cyan'><strong>" + formatMoney(inc.amount) + "</strong></td>";
+        incRows += "  <td style='text-align: right;'><button class='btn btn-danger' onclick=\"handleDeleteIncome('" + escapeHtml(inc.id) + "')\">Delete</button></td>";
+        incRows += "</tr>";
+      }
+      incomeTbody.innerHTML = incRows;
+    }
+  }
+
+  // Boot app
+  loadState();
+  renderAll();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>

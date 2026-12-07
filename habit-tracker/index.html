@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker — Zentroforge</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #12141A;
+    color: #F2F4F7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    padding-bottom: 84px;
+  }
+
+  a {
+    color: #22D3EE;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .zf-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 36px 16px;
+  }
+
+  /* Header */
+  .zf-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    background-color: #191C24;
+    border: 1px solid #2A2F3D;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+
+  .zf-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .zf-badge {
+    display: inline-block;
+    background-color: #22D3EE;
+    color: #12141A;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 6px;
+  }
+
+  .zf-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #F2F4F7;
+    line-height: 1.2;
+  }
+
+  .zf-subtitle {
+    font-size: 13px;
+    color: #9CA3AF;
+  }
+
+  .zf-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .zf-plan-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #2A2F3D;
+    background-color: #12141A;
+    color: #22D3EE;
+  }
+
+  .zf-btn {
+    display: inline-block;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 16px;
+    background-color: #22D3EE;
+    color: #12141A;
+    transition: opacity 0.15s ease;
+  }
+
+  .zf-btn:hover {
+    opacity: 0.9;
+  }
+
+  .zf-btn-secondary {
+    background-color: #232836;
+    color: #F2F4F7;
+    border: 1px solid #343B4E;
+  }
+
+  .zf-btn-danger {
+    background-color: #2A1B20;
+    color: #FCA5A5;
+    border: 1px solid #5C2832;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+
+  .zf-btn-check {
+    background-color: #1E2533;
+    color: #F2F4F7;
+    border: 1px solid #353F54;
+    padding: 9px 14px;
+    font-size: 14px;
+    min-width: 126px;
+    text-align: center;
+  }
+
+  .zf-btn-check.is-done {
+    background-color: #22D3EE;
+    color: #12141A;
+    border-color: #22D3EE;
+    font-weight: 700;
+  }
+
+  /* Sections */
+  .zf-section {
+    background-color: #191C24;
+    border: 1px solid #2A2F3D;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .zf-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .zf-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #F2F4F7;
+  }
+
+  .zf-meta {
+    font-size: 13px;
+    color: #9CA3AF;
+  }
+
+  /* Add Habit Form */
+  .zf-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .zf-input {
+    flex: 1 1 240px;
+    background-color: #12141A;
+    color: #F2F4F7;
+    border: 1px solid #32394B;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .zf-input:focus {
+    outline: none;
+    border-color: #22D3EE;
+  }
+
+  /* Habit List */
+  .zf-habit-list {
+    display: block;
+  }
+
+  .zf-habit-card {
+    background-color: #12141A;
+    border: 1px solid #262B38;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .zf-habit-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .zf-habit-info {
+    flex: 1 1 220px;
+  }
+
+  .zf-habit-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #F2F4F7;
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+
+  .zf-habit-stats-line {
+    font-size: 13px;
+    color: #9CA3AF;
+  }
+
+  .zf-streak-highlight {
+    color: #22D3EE;
+    font-weight: 700;
+  }
+
+  .zf-habit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Calendar View */
+  .zf-cal-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .zf-select {
+    background-color: #12141A;
+    color: #F2F4F7;
+    border: 1px solid #32394B;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    max-width: 100%;
+  }
+
+  .zf-month-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .zf-month-label {
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 136px;
+    text-align: center;
+    color: #F2F4F7;
+  }
+
+  .zf-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .zf-cal-dow {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #9CA3AF;
+    padding: 6px 0;
+  }
+
+  .zf-cal-day {
+    background-color: #12141A;
+    border: 1px solid #252A38;
+    border-radius: 8px;
+    min-height: 46px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #D1D5DB;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .zf-cal-day.is-empty {
+    background-color: transparent;
+    border-color: transparent;
+    cursor: default;
+  }
+
+  .zf-cal-day.is-done {
+    background-color: #11343D;
+    border-color: #22D3EE;
+    color: #F2F4F7;
+    font-weight: 700;
+  }
+
+  .zf-cal-day.is-today {
+    box-shadow: inset 0 0 0 1px #22D3EE;
+  }
+
+  .zf-cal-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: #22D3EE;
+    margin-top: 2px;
+  }
+
+  /* Stats Section */
+  .zf-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .zf-stat-box {
+    background-color: #12141A;
+    border: 1px solid #262B38;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .zf-stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #22D3EE;
+    line-height: 1.2;
+  }
+
+  .zf-stat-label {
+    font-size: 12px;
+    color: #9CA3AF;
+    margin-top: 4px;
+  }
+
+  .zf-pro-lock-banner {
+    background-color: #12141A;
+    border: 1px dashed #22D3EE;
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .zf-empty-state {
+    text-align: center;
+    color: #9CA3AF;
+    padding: 20px 12px;
+    font-size: 14px;
+  }
+
+  /* Sticky Jump Bar */
+  .zf-jump-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #191C24;
+    border-top: 1px solid #2D3344;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    z-index: 900;
+  }
+
+  .zf-jump-link {
+    display: inline-block;
+    background-color: #12141A;
+    color: #F2F4F7;
+    border: 1px solid #2D3344;
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .zf-jump-link:hover {
+    border-color: #22D3EE;
+    color: #22D3EE;
+    text-decoration: none;
+  }
+
+  /* Toast */
+  .zf-toast {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    background-color: #1E2433;
+    color: #F2F4F7;
+    border: 1px solid #22D3EE;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    max-width: 340px;
+  }
+
+  .zf-toast.is-visible {
+    opacity: 1;
+  }
+
+  /* Paywall Modal */
+  .zf-modal-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(10, 12, 16, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1100;
+  }
+
+  .zf-modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .zf-modal {
+    background-color: #191C24;
+    border: 1px solid #22D3EE;
+    border-radius: 12px;
+    max-width: 440px;
+    width: 100%;
+    padding: 22px;
+    color: #F2F4F7;
+  }
+
+  .zf-modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #22D3EE;
+  }
+
+  .zf-modal-copy {
+    font-size: 14px;
+    color: #D1D5DB;
+    margin-bottom: 18px;
+  }
+
+  .zf-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    .zf-stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .zf-title {
+      font-size: 19px;
+    }
+  }
+</style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#22D3EE" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+</head>
+<body>
+  <div id="top"></div>
+
+  <div class="zf-container">
+    <header class="zf-header">
+      <div class="zf-brand">
+        <span class="zf-badge">ZENTROFORGE</span>
+        <div>
+          <h1 class="zf-title">Habit Tracker</h1>
+          <div class="zf-subtitle">Daily check-offs, streaks &amp; calendar</div>
+        </div>
+      </div>
+      <div class="zf-header-actions">
+        <span id="planBadge" class="zf-plan-pill">FREE DEMO (3 MAX)</span>
+        <button type="button" id="resetSampleBtn" class="zf-btn zf-btn-secondary">Reset Samples</button>
+      </div>
+    </header>
+
+    <section id="add-habit-section" class="zf-section">
+      <div class="zf-section-header">
+        <h2 class="zf-section-title">Add a Habit</h2>
+        <span id="habitCountMeta" class="zf-meta">0 / 3 habits used</span>
+      </div>
+      <form id="addHabitForm" class="zf-form">
+        <input
+          type="text"
+          id="habitNameInput"
+          class="zf-input"
+          placeholder="Habit name (e.g., Read 20 pages)"
+          maxlength="80"
+          autocomplete="off"
+        >
+        <button type="submit" id="addHabitBtn" class="zf-btn">Add Habit</button>
+      </form>
+    </section>
+
+    <section id="habits-section" class="zf-section">
+      <div class="zf-section-header">
+        <h2 class="zf-section-title">Today's Habits</h2>
+        <span id="todayDateLabel" class="zf-meta"></span>
+      </div>
+      <div id="habitsList" class="zf-habit-list"></div>
+    </section>
+
+    <section id="calendar-section" class="zf-section">
+      <div class="zf-section-header">
+        <h2 class="zf-section-title">Calendar View</h2>
+        <span class="zf-meta">Tap a day to toggle check-off</span>
+      </div>
+      <div class="zf-cal-controls">
+        <select id="calendarHabitSelect" class="zf-select" aria-label="Select habit for calendar">
+        </select>
+        <div class="zf-month-nav">
+          <button type="button" id="prevMonthBtn" class="zf-btn zf-btn-secondary">Prev</button>
+          <span id="calendarMonthLabel" class="zf-month-label"></span>
+          <button type="button" id="nextMonthBtn" class="zf-btn zf-btn-secondary">Next</button>
+        </div>
+      </div>
+      <div id="calendarGrid" class="zf-cal-grid"></div>
+    </section>
+
+    <section id="stats-section" class="zf-section">
+      <div class="zf-section-header">
+        <h2 class="zf-section-title">Habit Stats</h2>
+        <span id="statsPlanLabel" class="zf-meta">Pro Feature</span>
+      </div>
+      <div id="statsContent"></div>
+    </section>
+  </div>
+
+  <nav class="zf-jump-bar" aria-label="Section jump bar">
+    <a href="#top" class="zf-jump-link">Top</a>
+    <a href="#add-habit-section" class="zf-jump-link">Add Habit</a>
+    <a href="#habits-section" class="zf-jump-link">Habits</a>
+    <a href="#calendar-section" class="zf-jump-link">Calendar</a>
+    <a href="#stats-section" class="zf-jump-link">Stats</a>
+  </nav>
+
+  <div id="toast" class="zf-toast" role="status" aria-live="polite"></div>
+
+  <div id="paywallModal" class="zf-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="paywallTitle">
+    <div class="zf-modal">
+      <h2 id="paywallTitle" class="zf-modal-title">Free Demo Limit Reached</h2>
+      <p id="paywallMessage" class="zf-modal-copy">
+        The free browser demo supports up to 3 habits. Upgrade to Habit Tracker Pro ($9.99) for unlimited habits and full streak stats.
+      </p>
+      <div class="zf-modal-actions">
+        <button type="button" id="closePaywallBtn" class="zf-btn zf-btn-secondary">Close</button>
+        <a id="getProLink" href="https://zentroforge.itch.io/habit-tracker" target="_blank" rel="noopener noreferrer" class="zf-btn">Get Pro — $9.99</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var IS_PRO = false;
+  var FREE_HABIT_LIMIT = 3;
+  var STORAGE_KEY = "zentroforge_habit_tracker_v1";
+  var PRO_URL = "https://zentroforge.itch.io/habit-tracker";
+
+  var state = {
+    habits: [],
+    selectedHabitId: "",
+    viewYear: 2026,
+    viewMonth: 0
+  };
+
+  var toastTimer = null;
+
+  function escapeHtml(str) {
+    if (typeof str !== "string") {
+      return "";
+    }
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function formatDateKey(year, monthIndex, day) {
+    return year + "-" + pad2(monthIndex + 1) + "-" + pad2(day);
+  }
+
+  function getTodayKey() {
+    var now = new Date();
+    return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  function offsetDateKey(dateKey, deltaDays) {
+    var parts = dateKey.split("-");
+    var y = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10) - 1;
+    var d = parseInt(parts[2], 10);
+    var dt = new Date(y, m, d + deltaDays);
+    return formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  }
+
+  function getReadableToday() {
+    var now = new Date();
+    var months = [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+    return months[now.getMonth()] + " " + now.getDate() + ", " + now.getFullYear();
+  }
+
+  function showToast(message) {
+    var toastEl = document.getElementById("toast");
+    if (!toastEl) {
+      return;
+    }
+    toastEl.textContent = message;
+    toastEl.className = "zf-toast is-visible";
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+    }
+    toastTimer = setTimeout(function () {
+      toastEl.className = "zf-toast";
+    }, 2400);
+  }
+
+  function openPaywall(customText) {
+    var modal = document.getElementById("paywallModal");
+    var msgEl = document.getElementById("paywallMessage");
+    if (msgEl && customText) {
+      msgEl.textContent = customText;
+    }
+    if (modal) {
+      modal.className = "zf-modal-backdrop is-open";
+    }
+  }
+
+  function closePaywall() {
+    var modal = document.getElementById("paywallModal");
+    if (modal) {
+      modal.className = "zf-modal-backdrop";
+    }
+  }
+
+  function buildSampleHabits() {
+    var today = getTodayKey();
+    var d1 = offsetDateKey(today, -1);
+    var d2 = offsetDateKey(today, -2);
+    var d3 = offsetDateKey(today, -3);
+    var d4 = offsetDateKey(today, -4);
+    var d6 = offsetDateKey(today, -6);
+
+    return [
+      {
+        id: "habit_sample_1",
+        name: "Drink 8 Glasses of Water",
+        completedDates: [d4, d3, d2, d1, today]
+      },
+      {
+        id: "habit_sample_2",
+        name: "Read 20 Pages",
+        completedDates: [d6, d3, d2, d1]
+      },
+      {
+        id: "habit_sample_3",
+        name: "20-Minute Walk",
+        completedDates: [d2, d1, today]
+      }
+    ];
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        habits: state.habits,
+        selectedHabitId: state.selectedHabitId
+      }));
+    } catch (err) {
+      showToast("Unable to save changes to browser storage.");
+    }
+  }
+
+  function loadState() {
+    var now = new Date();
+    state.viewYear = now.getFullYear();
+    state.viewMonth = now.getMonth();
+
+    var raw = null;
+    try {
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (err) {
+      raw = null;
+    }
+
+    if (!raw) {
+      state.habits = buildSampleHabits();
+      state.selectedHabitId = state.habits.length > 0 ? state.habits[0].id : "";
+      saveState();
+      return;
+    }
+
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.habits && parsed.habits.length > 0) {
+        state.habits = parsed.habits;
+        state.selectedHabitId = parsed.selectedHabitId || parsed.habits[0].id;
+      } else {
+        state.habits = buildSampleHabits();
+        state.selectedHabitId = state.habits[0].id;
+      }
+    } catch (err) {
+      state.habits = buildSampleHabits();
+      state.selectedHabitId = state.habits[0].id;
+    }
+  }
+
+  function hasDate(habit, dateKey) {
+    if (!habit || !habit.completedDates) {
+      return false;
+    }
+    var i;
+    for (i = 0; i < habit.completedDates.length; i++) {
+      if (habit.completedDates[i] === dateKey) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function toggleHabitDate(habitId, dateKey) {
+    var i;
+    var habit = null;
+    for (i = 0; i < state.habits.length; i++) {
+      if (state.habits[i].id === habitId) {
+        habit = state.habits[i];
+        break;
+      }
+    }
+    if (!habit) {
+      return;
+    }
+
+    var idx = -1;
+    for (i = 0; i < habit.completedDates.length; i++) {
+      if (habit.completedDates[i] === dateKey) {
+        idx = i;
+        break;
+      }
+    }
+
+    if (idx >= 0) {
+      habit.completedDates.splice(idx, 1);
+      showToast("Unchecked " + dateKey);
+    } else {
+      habit.completedDates.push(dateKey);
+      habit.completedDates.sort();
+      showToast("Checked off " + dateKey);
+    }
+
+    saveState();
+    renderAll();
+  }
+
+  function calculateCurrentStreak(habit) {
+    if (!habit || !habit.completedDates || habit.completedDates.length === 0) {
+      return 0;
+    }
+    var today = getTodayKey();
+    var yesterday = offsetDateKey(today, -1);
+    var cursor = null;
+
+    if (hasDate(habit, today)) {
+      cursor = today;
+    } else if (hasDate(habit, yesterday)) {
+      cursor = yesterday;
+    } else {
+      return 0;
+    }
+
+    var streak = 0;
+    while (hasDate(habit, cursor)) {
+      streak += 1;
+      cursor = offsetDateKey(cursor, -1);
+    }
+    return streak;
+  }
+
+  function calculateBestStreak(habit) {
+    if (!habit || !habit.completedDates || habit.completedDates.length === 0) {
+      return 0;
+    }
+    var sorted = habit.completedDates.slice().sort();
+    var unique = [];
+    var i;
+    for (i = 0; i < sorted.length; i++) {
+      if (unique.length === 0 || unique[unique.length - 1] !== sorted[i]) {
+        unique.push(sorted[i]);
+      }
+    }
+
+    var best = 1;
+    var current = 1;
+    for (i = 1; i < unique.length; i++) {
+      var expectedNext = offsetDateKey(unique[i - 1], 1);
+      if (unique[i] === expectedNext) {
+        current += 1;
+        if (current > best) {
+          best = current;
+        }
+      } else {
+        current = 1;
+      }
+    }
+    return best;
+  }
+
+  function getOverallStats() {
+    var totalCheckOffs = 0;
+    var bestStreak = 0;
+    var activeStreakSum = 0;
+    var i;
+
+    for (i = 0; i < state.habits.length; i++) {
+      var h = state.habits[i];
+      var count = h.completedDates ? h.completedDates.length : 0;
+      totalCheckOffs += count;
+      var hBest = calculateBestStreak(h);
+      if (hBest > bestStreak) {
+        bestStreak = hBest;
+      }
+      activeStreakSum += calculateCurrentStreak(h);
+    }
+
+    return {
+      totalCheckOffs: totalCheckOffs,
+      bestStreak: bestStreak,
+      activeStreakSum: activeStreakSum
+    };
+  }
+
+  function addHabit(name) {
+    var clean = name.replace(/^\s+|\s+$/g, "");
+    if (!clean) {
+      showToast("Please enter a habit name first.");
+      return;
+    }
+
+    if (!IS_PRO && state.habits.length >= FREE_HABIT_LIMIT) {
+      openPaywall(
+        "Free demo includes up to " + FREE_HABIT_LIMIT + " habits. Upgrade to Habit Tracker Pro ($9.99) for unlimited habits and stats."
+      );
+      return;
+    }
+
+    var newHabit = {
+      id: "habit_" + (new Date().getTime()) + "_" + Math.floor(Math.random() * 10000),
+      name: clean,
+      completedDates: []
+    };
+
+    state.habits.push(newHabit);
+    if (!state.selectedHabitId) {
+      state.selectedHabitId = newHabit.id;
+    }
+
+    saveState();
+    renderAll();
+
+    var inputEl = document.getElementById("habitNameInput");
+    if (inputEl) {
+      inputEl.value = "";
+    }
+
+    showToast("Added \"" + clean + "\"");
+    window.scrollTo(0, 0);
+  }
+
+  function deleteHabit(habitId) {
+    var nextHabits = [];
+    var removedName = "";
+    var i;
+    for (i = 0; i < state.habits.length; i++) {
+      if (state.habits[i].id === habitId) {
+        removedName = state.habits[i].name;
+      } else {
+        nextHabits.push(state.habits[i]);
+      }
+    }
+
+    state.habits = nextHabits;
+    if (state.selectedHabitId === habitId) {
+      state.selectedHabitId = state.habits.length > 0 ? state.habits[0].id : "";
+    }
+
+    saveState();
+    renderAll();
+    if (removedName) {
+      showToast("Deleted \"" + removedName + "\"");
+    }
+  }
+
+  function resetSampleData() {
+    state.habits = buildSampleHabits();
+    state.selectedHabitId = state.habits.length > 0 ? state.habits[0].id : "";
+    saveState();
+    renderAll();
+    showToast("Sample habits restored.");
+  }
+
+  function renderHeaderAndMeta() {
+    var badge = document.getElementById("planBadge");
+    var countMeta = document.getElementById("habitCountMeta");
+    var todayLabel = document.getElementById("todayDateLabel");
+    var proLink = document.getElementById("getProLink");
+
+    if (proLink) {
+      proLink.href = PRO_URL;
+    }
+
+    if (badge) {
+      badge.textContent = IS_PRO ? "PRO EDITION" : "FREE DEMO (3 MAX)";
+    }
+
+    if (countMeta) {
+      if (IS_PRO) {
+        countMeta.textContent = state.habits.length + " habits (unlimited)";
+      } else {
+        countMeta.textContent = state.habits.length + " / " + FREE_HABIT_LIMIT + " free habits used";
+      }
+    }
+
+    if (todayLabel) {
+      todayLabel.textContent = "Today: " + getReadableToday();
+    }
+  }
+
+  function renderHabits() {
+    var listEl = document.getElementById("habitsList");
+    if (!listEl) {
+      return;
+    }
+
+    if (state.habits.length === 0) {
+      listEl.innerHTML = '<div class="zf-empty-state">No habits yet. Add one above to start your streak.</div>';
+      return;
+    }
+
+    var today = getTodayKey();
+    var html = "";
+    var i;
+
+    for (i = 0; i < state.habits.length; i++) {
+      var h = state.habits[i];
+      var doneToday = hasDate(h, today);
+      var streak = calculateCurrentStreak(h);
+      var totalDone = h.completedDates ? h.completedDates.length : 0;
+
+      html += '<div class="zf-habit-card" data-habit-id="' + escapeHtml(h.id) + '">';
+      html += '  <div class="zf-habit-info">';
+      html += '    <div class="zf-habit-name">' + escapeHtml(h.name) + '</div>';
+      html += '    <div class="zf-habit-stats-line">';
+      html += '      Streak: <span class="zf-streak-highlight">' + streak + (streak === 1 ? ' day' : ' days') + '</span>';
+      html += '      &nbsp;&bull;&nbsp; Total check-offs: ' + totalDone;
+      html += '    </div>';
+      html += '  </div>';
+      html += '  <div class="zf-habit-actions">';
+      html += '    <button type="button" class="zf-btn zf-btn-check' + (doneToday ? ' is-done' : '') + '" data-action="toggle-today" data-id="' + escapeHtml(h.id) + '">';
+      html += (doneToday ? 'Checked Today' : 'Check Today');
+      html += '    </button>';
+      html += '    <button type="button" class="zf-btn zf-btn-danger" data-action="delete-habit" data-id="' + escapeHtml(h.id) + '">Delete</button>';
+      html += '  </div>';
+      html += '</div>';
+    }
+
+    listEl.innerHTML = html;
+  }
+
+  function renderCalendar() {
+    var selectEl = document.getElementById("calendarHabitSelect");
+    var monthLabelEl = document.getElementById("calendarMonthLabel");
+    var gridEl = document.getElementById("calendarGrid");
+
+    if (!selectEl || !monthLabelEl || !gridEl) {
+      return;
+    }
+
+    var months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    monthLabelEl.textContent = months[state.viewMonth] + " " + state.viewYear;
+
+    if (state.habits.length === 0) {
+      selectEl.innerHTML = '<option value="">No habits available</option>';
+      gridEl.innerHTML = '<div class="zf-empty-state" style="grid-column: 1 / -1;">Add a habit to view its calendar.</div>';
+      return;
+    }
+
+    var selectedExists = false;
+    var i;
+    for (i = 0; i < state.habits.length; i++) {
+      if (state.habits[i].id === state.selectedHabitId) {
+        selectedExists = true;
+        break;
+      }
+    }
+    if (!selectedExists) {
+      state.selectedHabitId = state.habits[0].id;
+    }
+
+    var optionsHtml = "";
+    for (i = 0; i < state.habits.length; i++) {
+      var h = state.habits[i];
+      var selAttr = (h.id === state.selectedHabitId) ? ' selected="selected"' : '';
+      optionsHtml += '<option value="' + escapeHtml(h.id) + '"' + selAttr + '>' + escapeHtml(h.name) + '</option>';
+    }
+    selectEl.innerHTML = optionsHtml;
+
+    var activeHabit = null;
+    for (i = 0; i < state.habits.length; i++) {
+      if (state.habits[i].id === state.selectedHabitId) {
+        activeHabit = state.habits[i];
+        break;
+      }
+    }
+
+    var dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var gridHtml = "";
+    for (i = 0; i < dows.length; i++) {
+      gridHtml += '<div class="zf-cal-dow">' + dows[i] + '</div>';
+    }
+
+    var firstDayOfMonth = new Date(state.viewYear, state.viewMonth, 1).getDay();
+    var daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+    var todayKey = getTodayKey();
+
+    for (i = 0; i < firstDayOfMonth; i++) {
+      gridHtml += '<div class="zf-cal-day is-empty" aria-hidden="true"></div>';
+    }
+
+    var day;
+    for (day = 1; day <= daysInMonth; day++) {
+      var key = formatDateKey(state.viewYear, state.viewMonth, day);
+      var isDone = hasDate(activeHabit, key);
+      var isToday = (key === todayKey);
+      var cls = "zf-cal-day";
+      if (isDone) {
+        cls += " is-done";
+      }
+      if (isToday) {
+        cls += " is-today";
+      }
+
+      gridHtml += '<div class="zf-cal-day' + (isDone ? ' is-done' : '') + (isToday ? ' is-today' : '') + '" data-date-key="' + key + '" title="Toggle ' + key + '">';
+      gridHtml += '  <span>' + day + '</span>';
+      gridHtml += '  <span class="zf-cal-dot" style="opacity:' + (isDone ? '1' : '0') + '"></span>';
+      gridHtml += '</div>';
+    }
+
+    gridEl.innerHTML = gridHtml;
+  }
+
+  function renderStats() {
+    var statsContainer = document.getElementById("statsContent");
+    var statsLabel = document.getElementById("statsPlanLabel");
+    if (!statsContainer) {
+      return;
+    }
+
+    if (!IS_PRO) {
+      if (statsLabel) {
+        statsLabel.textContent = "Pro Feature ($9.99)";
+      }
+      statsContainer.innerHTML =
+        '<div class="zf-pro-lock-banner">' +
+        '  <div>' +
+        '    <div style="font-weight:700;margin-bottom:4px;">Unlock Best Streak &amp; Total Check-Off Stats</div>' +
+        '    <div class="zf-meta">Upgrade to Habit Tracker Pro for unlimited habits and full progress statistics.</div>' +
+        '  </div>' +
+        '  <button type="button" id="unlockStatsBtn" class="zf-btn">Unlock Pro Stats</button>' +
+        '</div>';
+
+      var unlockBtn = document.getElementById("unlockStatsBtn");
+      if (unlockBtn) {
+        unlockBtn.onclick = function () {
+          openPaywall("Full streak statistics and unlimited habits are included in Habit Tracker Pro ($9.99).");
+        };
+      }
+      return;
+    }
+
+    if (statsLabel) {
+      statsLabel.textContent = "Pro Active";
+    }
+
+    var s = getOverallStats();
+    statsContainer.innerHTML =
+      '<div class="zf-stats-grid">' +
+      '  <div class="zf-stat-box">' +
+      '    <div class="zf-stat-value">' + s.bestStreak + '</div>' +
+      '    <div class="zf-stat-label">Best Streak (Days)</div>' +
+      '  </div>' +
+      '  <div class="zf-stat-box">' +
+      '    <div class="zf-stat-value">' + s.totalCheckOffs + '</div>' +
+      '    <div class="zf-stat-label">Total Check-Offs</div>' +
+      '  </div>' +
+      '  <div class="zf-stat-box">' +
+      '    <div class="zf-stat-value">' + s.activeStreakSum + '</div>' +
+      '    <div class="zf-stat-label">Active Streak Days</div>' +
+      '  </div>' +
+      '</div>';
+  }
+
+  function renderAll() {
+    renderHeaderAndMeta();
+    renderHabits();
+    renderCalendar();
+    renderStats();
+  }
+
+  function bindEvents() {
+    var form = document.getElementById("addHabitForm");
+    if (form) {
+      form.onsubmit = function (e) {
+        if (e && e.preventDefault) {
+          e.preventDefault();
+        }
+        var input = document.getElementById("habitNameInput");
+        addHabit(input ? input.value : "");
+        return false;
+      };
+    }
+
+    var habitsList = document.getElementById("habitsList");
+    if (habitsList) {
+      habitsList.onclick = function (e) {
+        var target = e.target || e.srcElement;
+        while (target && target !== habitsList) {
+          var action = target.getAttribute("data-action");
+          var id = target.getAttribute("data-id");
+          if (action === "toggle-today" && id) {
+            toggleHabitDate(id, getTodayKey());
+            return;
+          }
+          if (action === "delete-habit" && id) {
+            deleteHabit(id);
+            return;
+          }
+          target = target.parentNode;
+        }
+      };
+    }
+
+    var calSelect = document.getElementById("calendarHabitSelect");
+    if (calSelect) {
+      calSelect.onchange = function () {
+        state.selectedHabitId = calSelect.value;
+        saveState();
+        renderCalendar();
+      };
+    }
+
+    var prevBtn = document.getElementById("prevMonthBtn");
+    if (prevBtn) {
+      prevBtn.onclick = function () {
+        state.viewMonth -= 1;
+        if (state.viewMonth < 0) {
+          state.viewMonth = 11;
+          state.viewYear -= 1;
+        }
+        renderCalendar();
+      };
+    }
+
+    var nextBtn = document.getElementById("nextMonthBtn");
+    if (nextBtn) {
+      nextBtn.onclick = function () {
+        state.viewMonth += 1;
+        if (state.viewMonth > 11) {
+          state.viewMonth = 0;
+          state.viewYear += 1;
+        }
+        renderCalendar();
+      };
+    }
+
+    var calGrid = document.getElementById("calendarGrid");
+    if (calGrid) {
+      calGrid.onclick = function (e) {
+        if (!state.selectedHabitId) {
+          return;
+        }
+        var target = e.target || e.srcElement;
+        while (target && target !== calGrid) {
+          var dateKey = target.getAttribute("data-date-key");
+          if (dateKey) {
+            toggleHabitDate(state.selectedHabitId, dateKey);
+            return;
+          }
+          target = target.parentNode;
+        }
+      };
+    }
+
+    var resetBtn = document.getElementById("resetSampleBtn");
+    if (resetBtn) {
+      resetBtn.onclick = function () {
+        resetSampleData();
+      };
+    }
+
+    var closeModalBtn = document.getElementById("closePaywallBtn");
+    if (closeModalBtn) {
+      closeModalBtn.onclick = function () {
+        closePaywall();
+      };
+    }
+
+    var modalBackdrop = document.getElementById("paywallModal");
+    if (modalBackdrop) {
+      modalBackdrop.onclick = function (e) {
+        var target = e.target || e.srcElement;
+        if (target === modalBackdrop) {
+          closePaywall();
+        }
+      };
+    }
+  }
+
+  loadState();
+  bindEvents();
+  renderAll();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
