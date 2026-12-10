@@ -1,0 +1,32 @@
+# Zentroforge
+
+> Zentroforge is a small, independent brand making free games and apps. Games play free in the browser; apps are downloads for Windows and Android. Support: sales@zentroforge.com.
+
+## Pages
+
+- [Zentroforge](https://zentroforge.com/): Free games in the browser. Apps as downloads for Windows and Android.
+- [About Zentroforge](https://zentroforge.com/about.html): Who makes the games and apps, and what is live now.
+- [Privacy Policy](https://zentroforge.com/privacy.html): How Zentroforge apps and games handle your data.
+- [Zentroforge Store](https://store.zentroforge.com/): Buy the apps and games — secure Stripe checkout, instant download, purchases stay in your library.
+
+## Games
+
+- [Clockwork Aqueducts](https://clockwork-aqueducts-demo.pages.dev/): Free demo in the browser. A side-view platformer about gears, water, and clock towers. Full version $4.99 in the store: https://store.zentroforge.com/products/clockwork-aqueducts.
+- REARRANGE: In playtesting now. A furniture platformer — drag the room's furniture into place to build your own path, then run and jump through the room you just arranged. No public demo yet.
+- PACT-GRID: In playtesting now. A supply-chain and sabotage strategy game on a grid. No public demo yet.
+- BLACKOUT // DISPATCH, OPPOSITES, DUE BACK: Coming soon — in the workshop, not released yet.
+
+## Apps
+
+- [PyEasy](https://store.zentroforge.com/products/pyeasy): $9.99. Windows and Android. A Python playground with 27 lessons; runs fully offline. Free demo (3 lessons) on itch.io: https://zentroforge.itch.io/pyeasy.
+- [ClearBill](https://store.zentroforge.com/products/clearbill): $9.99. Windows. A receipt and expense organizer. Free demo on itch.io: https://zentroforge.itch.io/clearbill.
+- [PayoffPath](https://store.zentroforge.com/products/payoffpath): $15.00. Windows. A debt snowball and savings planner. Free demo on itch.io: https://zentroforge.itch.io/payoffpath.
+- [Subscription Tracker](https://store.zentroforge.com/products/subscription-tracker): $9.99. Track every subscription, what it costs, and when it renews. Free demo on itch.io: https://zentroforge.itch.io/subscription-tracker.
+- [Budget Planner by Zentroforge](https://store.zentroforge.com/products/monthly-budget-planner): $9.99. Windows. A monthly budget planner with buckets.
+
+## More from Zentroforge
+
+- [Zentroforge on itch.io](https://zentroforge.itch.io): Free browser demos and paid downloads.
+- [Zentroforge on Game Jolt](https://gamejolt.com/@Zentroforge): Games on Game Jolt.
+- [Bilingual Buddies](https://ndflores190.github.io/bilingualbuddies/): Bilingual English-Spanish printable packs for kids, by the same maker.
+- [AI Workflow Combos](https://aiworkflowcombos.com): Copy-paste AI prompt packs for small business, by the same maker.
