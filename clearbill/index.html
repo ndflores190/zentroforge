@@ -10,19 +10,19 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #F2F4F7;
-      --surface: #ffffff;
-      --text: #12141A;
-      --muted: #5B6472;
-      --border: #e2e8f0;
+      --bg: #0A0A0A;
+      --surface: #161616;
+      --text: #F5F5F5;
+      --muted: #A8A8A8;
+      --border: #2E2E2E;
       --primary: #FF6B1A;
       --primary-dark: #E85A00;
-      --primary-light: #FFE8D9;
-      --accent: #22D3EE;
-      --danger: #ef4444;
-      --success: #059669;
+      --primary-light: #3A1E0D;
+      --accent: #FF8A3D;
+      --danger: #F87171;
+      --success: #34D399;
       --radius: 12px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,8 +71,8 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #E8EAED;
-      color: #12141A;
+      background: #2A2A2A;
+      color: #F5F5F5;
     }
     .badge.pro {
       background: var(--primary-light);
@@ -97,7 +97,7 @@
     }
     .btn-primary {
       background: var(--primary);
-      color: #fff;
+      color: #000000;
     }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-accent {
@@ -111,15 +111,15 @@
       border-color: var(--border);
       color: var(--text);
     }
-    .btn-outline:hover { background: #f1f5f9; }
+    .btn-outline:hover { background: #222222; }
     .btn-danger-ghost {
       background: transparent;
       color: var(--muted);
       padding: 4px 8px;
       font-size: 0.85rem;
     }
-    .btn-danger-ghost:hover { color: var(--danger); background: #fee2e2; }
-    .btn-armed { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger-ghost:hover { color: var(--danger); background: #3A1414; }
+    .btn-armed { background: #3A1414; color: #FCA5A5; border-color: #7F1D1D; }
 
     /* Container */
     /* Jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead */
@@ -210,7 +210,7 @@
       font-size: 0.84rem;
       font-weight: 600;
       margin-bottom: 4px;
-      color: #334155;
+      color: #D4D4D4;
     }
     input[type="text"],
     input[type="number"],
@@ -222,7 +222,7 @@
       border-radius: 8px;
       font-size: 0.92rem;
       font-family: inherit;
-      background: #fff;
+      background: #1F1F1F;
     }
     input:focus, select:focus {
       outline: 2px solid var(--primary-light);
@@ -250,7 +250,7 @@
     }
     .bar-track {
       height: 8px;
-      background: #e2e8f0;
+      background: #2E2E2E;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -277,7 +277,7 @@
       flex-wrap: wrap;
       margin-bottom: 16px;
       padding: 12px;
-      background: #f1f5f9;
+      background: #222222;
       border-radius: 8px;
       align-items: center;
       justify-content: space-between;
@@ -285,7 +285,7 @@
     .pro-actions span {
       font-size: 0.84rem;
       font-weight: 600;
-      color: #334155;
+      color: #D4D4D4;
     }
     .pro-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -313,8 +313,8 @@
       border-radius: 6px;
       font-size: 0.78rem;
       font-weight: 600;
-      background: #f1f5f9;
-      color: #334155;
+      background: #222222;
+      color: #D4D4D4;
     }
     .tax-pill {
       display: inline-block;
@@ -322,8 +322,8 @@
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 700;
-      background: color-mix(in srgb, var(--accent) 22%, white);
-      color: #0E7490;
+      background: #2A1A0D;
+      color: #FFB25E;
     }
     .empty-state {
       text-align: center;
@@ -344,7 +344,7 @@
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      background: #fff;
+      background: #1F1F1F;
       max-width: 460px;
       width: 100%;
       border-radius: 16px;
@@ -370,8 +370,8 @@
       left: 50%;
       bottom: 24px;
       transform: translateX(-50%) translateY(20px);
-      background: #12141A;
-      color: #F2F4F7;
+      background: #F5F5F5;
+      color: #0A0A0A;
       padding: 12px 18px;
       border-radius: 10px;
       font-size: 0.92rem;

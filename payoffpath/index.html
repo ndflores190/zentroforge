@@ -10,20 +10,20 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #F2F4F7;
-      --surface: #ffffff;
-      --text: #12141A;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --bg: #0A0A0A;
+      --surface: #161616;
+      --text: #F5F5F5;
+      --muted: #A8A8A8;
+      --border: #2E2E2E;
       --primary: #FF6B1A;
       --primary-dark: #E85A00;
-      --primary-light: #FFE8D9;
-      --success: #059669;
-      --success-light: #d1fae5;
-      --accent: #22D3EE;
-      --danger: #dc2626;
+      --primary-light: #3A1E0D;
+      --success: #34D399;
+      --success-light: #0B2E22;
+      --accent: #FF8A3D;
+      --danger: #F87171;
       --radius: 12px;
-      --shadow: 0 4px 16px rgba(18, 20, 26, 0.06);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,8 +70,8 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
+      background: #3A2A0D;
+      color: #FFB25E;
     }
     .badge.pro {
       background: var(--success-light);
@@ -93,14 +93,14 @@
       font-size: 0.9rem;
       transition: all 0.15s ease;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary { background: var(--primary); color: #000000; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-accent { background: var(--accent); color: #111827; font-weight: 700; }
     .btn-accent:hover { filter: brightness(0.95); }
     .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
-    .btn-outline:hover { background: #F2F4F7; }
+    .btn-outline:hover { background: #0A0A0A; }
     .btn-ghost { background: transparent; color: var(--muted); padding: 4px 8px; }
-    .btn-ghost:hover { color: var(--danger); background: #fee2e2; }
+    .btn-ghost:hover { color: var(--danger); background: #3A1414; }
 
     /* Jump bar — the itch.io frame can't be finger-scrolled on phones, so jump instead */
     .jumpbar {
@@ -136,7 +136,7 @@
     }
     .tab-btn.active {
       background: var(--primary);
-      color: #fff;
+      color: #000000;
       border-color: var(--primary);
     }
 
@@ -204,7 +204,7 @@
       font-size: 0.84rem;
       font-weight: 600;
       margin-bottom: 4px;
-      color: #3A3F4A;
+      color: #D4D4D4;
     }
     input[type="text"],
     input[type="number"],
@@ -215,6 +215,8 @@
       border-radius: 8px;
       font-size: 0.92rem;
       font-family: inherit;
+      background: #1F1F1F;
+      color: var(--text);
     }
     input:focus, select:focus {
       outline: 2px solid var(--primary-light);
@@ -222,8 +224,8 @@
     }
 
     .slider-box {
-      background: linear-gradient(135deg, #FFE8D9, #E6FBFF);
-      border: 1px solid #FFD9C2;
+      background: linear-gradient(135deg, #3A1E0D, #161616);
+      border: 1px solid #7A3A10;
       border-radius: 12px;
       padding: 18px;
       margin-bottom: 20px;
@@ -255,7 +257,7 @@
       margin-bottom: 16px;
       align-items: center;
       justify-content: space-between;
-      background: #F2F4F7;
+      background: #0A0A0A;
       padding: 12px;
       border-radius: 10px;
     }
@@ -292,7 +294,7 @@
     }
     .bar-track {
       height: 8px;
-      background: #e2e8f0;
+      background: #2E2E2E;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -332,7 +334,7 @@
     }
     .modal-backdrop.open { display: grid; }
     .modal {
-      background: #fff;
+      background: #1F1F1F;
       max-width: 460px;
       width: 100%;
       border-radius: 16px;
@@ -457,13 +459,13 @@
           </div>
 
           <h2>Payoff Order & Timeline</h2>
-          <div id="neverPayoffWarning" style="display:none; background:#fee2e2; border:1px solid #fecaca; color:#991b1b; border-radius:10px; padding:12px; margin-bottom:12px; font-size:0.9rem; font-weight:600;">&#9888;&#65038; Won't pay off at these payments &mdash; interest exceeds your payments, so the balance grows. Raise a minimum payment or add an extra payment.</div>
+          <div id="neverPayoffWarning" style="display:none; background:#3A1414; border:1px solid #7F1D1D; color:#FCA5A5; border-radius:10px; padding:12px; margin-bottom:12px; font-size:0.9rem; font-weight:600;">&#9888;&#65038; Won't pay off at these payments &mdash; interest exceeds your payments, so the balance grows. Raise a minimum payment or add an extra payment.</div>
           <div id="debtList"></div>
         </div>
 
         <div class="card">
           <h2>First 12 Months Payoff Preview</h2>
-          <div id="scheduleWarning" style="display:none; background:#fee2e2; border:1px solid #fecaca; color:#991b1b; border-radius:10px; padding:12px; margin-bottom:12px; font-size:0.9rem; font-weight:600;">&#9888;&#65038; At these payments the balance is still growing &mdash; this plan never pays off.</div>
+          <div id="scheduleWarning" style="display:none; background:#3A1414; border:1px solid #7F1D1D; color:#FCA5A5; border-radius:10px; padding:12px; margin-bottom:12px; font-size:0.9rem; font-weight:600;">&#9888;&#65038; At these payments the balance is still growing &mdash; this plan never pays off.</div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
