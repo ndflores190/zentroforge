@@ -30,6 +30,7 @@
 - [PayoffPath](https://store.zentroforge.com/products/payoffpath): $15.00. Windows. A debt snowball and savings planner. Free demo on itch.io: https://zentroforge.itch.io/payoffpath.
 - [Subscription Tracker](https://store.zentroforge.com/products/subscription-tracker): $9.99. Track every subscription, what it costs, and when it renews. Free demo on itch.io: https://zentroforge.itch.io/subscription-tracker.
 - [Budget Planner by Zentroforge](https://store.zentroforge.com/products/monthly-budget-planner): $9.99. Windows. A monthly budget planner with buckets.
+- [Quick Focus & Task Log](https://store.zentroforge.com/products/quick-focus-task-log): Live now, $4.99. Web app, local-first daily task log; free demo (5 tasks): https://store.zentroforge.com/play/quick-focus-task-log/. Pro unlimited, works offline.
 
 ## More from Zentroforge
 
