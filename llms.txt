@@ -14,9 +14,14 @@
 - [STORMFORGE Royal](https://zentroforge.itch.io/stormforge-royal): Live now, free to play in the browser. Top-down arena battle royale against six enemy knights inside a shrinking storm ring. Offline download $4.99 in the store: https://store.zentroforge.com/products/stormforge-royal.
 - [Clockwork Aqueducts](https://zentroforge.itch.io/clockwork-aqueducts): Live now, free to play in the browser. A side-view platformer about gears, water, and clock towers, three levels that unlock in order. Offline download $4.99 in the store: https://store.zentroforge.com/products/clockwork-aqueducts.
 - [Star Collector](https://store.zentroforge.com/products/star-collector): Live now, free for everybody. A gentle Windows game for small children: collect stars against a 60-second timer.
+- [Spin & Play](https://zentroforge.itch.io/spin-and-play): Live now, free for family. A party game for 2-6 players on one device: spin the wheel, do the card, pass the device. 240 cards in 8 categories, first to 10 points wins. Play free in any browser, or get the free Windows download in the store: https://store.zentroforge.com/products/spin-and-play.
 - REARRANGE: In playtesting now. A furniture platformer — drag the room's furniture into place to build your own path, then run and jump through the room you just arranged. No public demo yet.
 - PACT-GRID: In playtesting now. A supply-chain and sabotage strategy game on a grid. No public demo yet.
-- BLACKOUT // DISPATCH, OPPOSITES, DUE BACK: Coming soon — in the workshop, not released yet.
+- [BLACKOUT // DISPATCH](https://store.zentroforge.com/products/blackout-dispatch): Live now, free Easy demo in the browser, full game $2.99 offline download (Normal + Hard). Top-down tactical stealth infiltration.
+- [SIGNAL LOST](https://store.zentroforge.com/products/signal-lost): Live now, free Easy demo in the browser, full game $2.99 offline download (Normal + Hard). Top-down neon rescue-drone game in a flooded city.
+- [CRYSTAL KEEP](https://store.zentroforge.com/products/crystal-keep): Live now, free Easy demo in the browser, full game $2.99 offline download (Normal + Hard). Top-down tower defense — guardian golem defends the crystal.
+- [APEX 24: Wet Circuit Drift](https://store.zentroforge.com/products/apex-24): Live now, free to play in the browser. Neon drift racer, two tracks.
+- OPPOSITES, DUE BACK: Coming soon — in the workshop, not released yet.
 
 ## Apps
 
