@@ -19,7 +19,7 @@
 - PACT-GRID: In playtesting now. A supply-chain and sabotage strategy game on a grid. No public demo yet.
 - [BLACKOUT // DISPATCH](https://store.zentroforge.com/products/blackout-dispatch): Live now, free Easy demo in the browser, full game $2.99 offline download (Normal + Hard). Top-down tactical stealth infiltration.
 - [SIGNAL LOST](https://store.zentroforge.com/products/signal-lost): Live now, free Easy demo in the browser, full game $2.99 offline download (Normal + Hard). Top-down neon rescue-drone game in a flooded city.
-- [CRYSTAL KEEP](https://store.zentroforge.com/products/crystal-keep): Live now, free Easy demo in the browser, full game $2.99 offline download (Normal + Hard). Top-down tower defense — guardian golem defends the crystal.
+- [CRYSTAL KEEP](https://store.zentroforge.com/products/crystal-keep): Live now, free Easy demo in the browser, full game $2.99 with offline web download and Windows download included (Normal + Hard). Top-down tower defense — big guardian golem defends the crystal.
 - [APEX 24: Wet Circuit Drift](https://store.zentroforge.com/products/apex-24): Live now, free to play in the browser. Neon drift racer, two tracks.
 - OPPOSITES, DUE BACK: Coming soon — in the workshop, not released yet.
 
