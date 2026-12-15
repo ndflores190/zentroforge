@@ -37,5 +37,5 @@
 
 - [Zentroforge on itch.io](https://zentroforge.itch.io): Free browser demos and paid downloads.
 - [Zentroforge on Game Jolt](https://gamejolt.com/@Zentroforge): Games on Game Jolt.
-- [Bilingual Buddies](https://ndflores190.github.io/bilingualbuddies/): Bilingual English-Spanish printable packs for kids, by the same maker.
+- [Bilingual Buddies](https://bilingual.zentroforge.com/): Bilingual English-Spanish printable packs for kids, by the same maker.
 - [AI Workflow Combos](https://aiworkflowcombos.com): Copy-paste AI prompt packs for small business, by the same maker.
